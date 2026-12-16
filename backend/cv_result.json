@@ -1,0 +1,221 @@
+{
+  "k": 5,
+  "classes": [
+    "伞伞",
+    "其他猫",
+    "君哥",
+    "小呆",
+    "暖壶烧",
+    "狗",
+    "短短",
+    "风景照"
+  ],
+  "fold_accuracies": [
+    0.9362,
+    0.9333,
+    0.9091,
+    0.9091,
+    0.8864
+  ],
+  "mean_acc": 0.9148,
+  "std_acc": 0.0183,
+  "min_acc": 0.8864,
+  "max_acc": 0.9362,
+  "baseline": 0.125,
+  "overall_acc": 0.9152,
+  "total_samples": 224,
+  "confusion_matrix": [
+    [
+      14,
+      0,
+      3,
+      1,
+      2,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      27,
+      1,
+      0,
+      0,
+      0,
+      3,
+      0
+    ],
+    [
+      3,
+      0,
+      20,
+      0,
+      1,
+      0,
+      1,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      30,
+      0,
+      1,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      30,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      30,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      29,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      25
+    ]
+  ],
+  "per_class": {
+    "伞伞": {
+      "support": 20,
+      "tp": 14,
+      "precision": 0.8235,
+      "recall": 0.7,
+      "f1": 0.7568
+    },
+    "其他猫": {
+      "support": 31,
+      "tp": 27,
+      "precision": 1.0,
+      "recall": 0.871,
+      "f1": 0.931
+    },
+    "君哥": {
+      "support": 26,
+      "tp": 20,
+      "precision": 0.8333,
+      "recall": 0.7692,
+      "f1": 0.8
+    },
+    "小呆": {
+      "support": 32,
+      "tp": 30,
+      "precision": 0.9375,
+      "recall": 0.9375,
+      "f1": 0.9375
+    },
+    "暖壶烧": {
+      "support": 30,
+      "tp": 30,
+      "precision": 0.9091,
+      "recall": 1.0,
+      "f1": 0.9524
+    },
+    "狗": {
+      "support": 30,
+      "tp": 30,
+      "precision": 0.9677,
+      "recall": 1.0,
+      "f1": 0.9836
+    },
+    "短短": {
+      "support": 30,
+      "tp": 29,
+      "precision": 0.8529,
+      "recall": 0.9667,
+      "f1": 0.9062
+    },
+    "风景照": {
+      "support": 25,
+      "tp": 25,
+      "precision": 0.9615,
+      "recall": 1.0,
+      "f1": 0.9804
+    }
+  },
+  "folds": [
+    {
+      "fold": 1,
+      "n_val": 47,
+      "acc": 0.9362,
+      "best_epoch": 14,
+      "kept": 24,
+      "kept_acc": 0.9167,
+      "neg_reject_rate": 1.0
+    },
+    {
+      "fold": 2,
+      "n_val": 45,
+      "acc": 0.9333,
+      "best_epoch": 2,
+      "kept": 21,
+      "kept_acc": 0.9048,
+      "neg_reject_rate": 0.9412
+    },
+    {
+      "fold": 3,
+      "n_val": 44,
+      "acc": 0.9091,
+      "best_epoch": 15,
+      "kept": 20,
+      "kept_acc": 0.95,
+      "neg_reject_rate": 0.9412
+    },
+    {
+      "fold": 4,
+      "n_val": 44,
+      "acc": 0.9091,
+      "best_epoch": 10,
+      "kept": 23,
+      "kept_acc": 0.9565,
+      "neg_reject_rate": 0.9412
+    },
+    {
+      "fold": 5,
+      "n_val": 44,
+      "acc": 0.8864,
+      "best_epoch": 9,
+      "kept": 20,
+      "kept_acc": 0.9,
+      "neg_reject_rate": 0.9412
+    }
+  ],
+  "config": {
+    "epochs": 40,
+    "lr": 0.0005,
+    "batch_size": 16,
+    "unfreeze_layer4": true,
+    "n_samples": 224
+  }
+}
