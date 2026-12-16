@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>猫咪图鉴 · 内大猫协</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root {
+    --cream:#FFF8EE; --cream-deep:#F3E7D3; --orange:#F4A261; --orange-deep:#E8935A;
+    --brown:#5C4033; --brown-light:#8A7363; --mint:#A8D5BA; --white:#FFFDF9;
+  }
+  body {
+    font-family:"Noto Sans SC","Microsoft YaHei",sans-serif;
+    background:var(--cream); color:var(--brown); line-height:1.6; overflow-x:hidden;
+  }
+  .display-font { font-family:"ZCOOL KuaiLe","Microsoft YaHei",sans-serif; }
+  .container { max-width:1200px; margin:0 auto; padding:0 32px; }
+  a { text-decoration:none; color:inherit; }
+
+  /* 导航 */
+  .navbar { position:sticky; top:0; z-index:100; background:rgba(255,248,238,.92);
+            backdrop-filter:blur(12px); border-bottom:1px solid rgba(92,64,51,.06); }
+  .nav-inner { max-width:1200px; margin:0 auto; padding:18px 32px;
+               display:flex; align-items:center; justify-content:space-between; }
+  .logo { display:flex; align-items:center; gap:10px; font-size:22px; }
+  .logo-mark { width:36px; height:36px; border-radius:12px; background:var(--orange);
+               display:flex; align-items:center; justify-content:center; font-size:18px; }
+  .nav-links { display:flex; gap:36px; font-size:15px; }
+  .nav-links a { color:var(--brown-light); transition:color .2s; }
+  .nav-links a:hover, .nav-links a.active { color:var(--orange-deep); font-weight:700; }
+  .nav-cta { background:var(--orange); color:#fff; padding:10px 22px; border-radius:24px;
+             font-size:14px; font-weight:700; transition:transform .2s, box-shadow .2s; }
+  .nav-cta:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(244,162,97,.4); }
+
+  /* 页面头 */
+  .page-head { padding:56px 0 36px; }
+  .back-link { display:inline-flex; align-items:center; gap:6px; color:var(--brown-light);
+               font-size:14px; margin-bottom:20px; transition:color .2s; }
+  .back-link:hover { color:var(--orange-deep); }
+  .page-head h1 { font-size:44px; margin-bottom:12px; }
+  .page-head p { color:var(--brown-light); font-size:17px; }
+  .head-stats { display:flex; gap:32px; margin-top:24px; }
+  .head-stat { display:flex; flex-direction:column; }
+  .head-stat b { font-size:26px; font-weight:700; color:var(--orange-deep); }
+  .head-stat span { font-size:13px; color:var(--brown-light); }
+
+  /* 筛选栏 */
+  .filter-bar {
+    background:#fff; border-radius:24px; padding:22px 26px; margin-bottom:32px;
+    box-shadow:0 8px 28px rgba(92,64,51,.07);
+    display:flex; gap:18px; align-items:center; flex-wrap:wrap;
+  }
+  .search-box { flex:1; min-width:220px; position:relative; }
+  .search-box input {
+    width:100%; padding:11px 16px 11px 40px; border:1.5px solid #EFE3D2; border-radius:24px;
+    font-size:15px; font-family:inherit; background:#FFFDF9; color:var(--brown); transition:border-color .2s;
+  }
+  .search-box input:focus { outline:none; border-color:var(--orange); }
+  .search-box .ico { position:absolute; left:15px; top:50%; transform:translateY(-50%); font-size:15px; }
+  .filter-group { display:flex; align-items:center; gap:9px; }
+  .filter-label { font-size:13px; color:var(--brown-light); white-space:nowrap; }
+  .chip {
+    padding:7px 15px; border-radius:18px; background:#F7EDE0; color:#8A7363;
+    font-size:13px; cursor:pointer; border:none; font-family:inherit; transition:all .2s;
+  }
+  .chip:hover { background:#FBE9D7; }
+  .chip.on { background:var(--orange); color:#fff; font-weight:700; }
+  select.sort-select {
+    padding:9px 14px; border:1.5px solid #EFE3D2; border-radius:20px; font-size:14px;
+    font-family:inherit; background:#FFFDF9; color:var(--brown); cursor:pointer;
+  }
+  select.sort-select:focus { outline:none; border-color:var(--orange); }
+
+  /* 卡片网格 */
+  .cat-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:24px; }
+  .cat-card {
+    background:#fff; border-radius:24px; overflow:hidden; cursor:pointer;
+    box-shadow:0 8px 24px rgba(92,64,51,.08); transition:transform .25s, box-shadow .25s;
+  }
+  .cat-card:hover { transform:translateY(-6px); box-shadow:0 16px 36px rgba(92,64,51,.14); }
+  .cat-card .photo { height:210px; background:#F7EDE0; position:relative; overflow:hidden; }
+  .cat-card .photo img { width:100%; height:100%; object-fit:cover; transition:transform .35s; }
+  .cat-card:hover .photo img { transform:scale(1.06); }
+  .star-badge {
+    position:absolute; bottom:10px; left:10px; background:rgba(255,255,255,.92);
+    padding:4px 11px; border-radius:12px; font-size:12px; font-weight:700; color:var(--orange-deep);
+  }
+  .cat-card .info { padding:16px 18px 18px; }
+  .cat-card .info h3 { font-size:20px; margin-bottom:6px; }
+  .cat-card .info .spot { font-size:13px; color:var(--brown-light); display:flex; align-items:center; gap:5px; }
+  .cat-card .info .spot::before { content:'📍'; font-size:12px; }
+  .empty-tip { text-align:center; padding:60px 20px; color:var(--brown-light); grid-column:1/-1; }
+  .empty-tip .big { font-size:44px; margin-bottom:12px; }
+
+  /* 详情弹窗 */
+  .modal {
+    position:fixed; inset:0; background:rgba(45,32,24,.75); z-index:300;
+    display:none; align-items:center; justify-content:center; padding:30px;
+  }
+  .modal.show { display:flex; }
+  .modal-box {
+    background:var(--cream); border-radius:28px; max-width:760px; width:100%;
+    overflow:hidden; display:flex; animation:pop .3s ease;
+    max-height:88vh; flex-direction:column;
+  }
+  @keyframes pop { from { opacity:0; transform:scale(.94) translateY(16px); } to { opacity:1; transform:none; } }
+  .modal-photo { height:300px; background:#F7EDE0; flex-shrink:0; position:relative; }
+  .modal-photo img { width:100%; height:100%; object-fit:cover; }
+  .modal-close {
+    position:absolute; top:16px; right:16px; width:38px; height:38px; border-radius:50%;
+    background:rgba(255,255,255,.92); border:none; cursor:pointer; font-size:19px;
+    color:var(--brown); display:flex; align-items:center; justify-content:center;
+    transition:transform .2s;
+  }
+  .modal-close:hover { transform:rotate(90deg); }
+  .modal-body { padding:28px 32px 32px; overflow-y:auto; }
+  .modal-body h2 { font-size:30px; margin-bottom:6px; }
+  .modal-sub { color:var(--brown-light); font-size:14px; margin-bottom:20px; }
+  .modal-tags { display:flex; flex-wrap:wrap; gap:9px; margin-bottom:20px; }
+  .modal-tag { background:#FBE9D7; color:#B0703E; padding:6px 14px; border-radius:14px; font-size:13px; }
+  .modal-desc { font-size:15px; line-height:1.9; color:#6B5548; }
+  .modal-sec { margin-top:20px; }
+  .modal-sec h4 { font-size:14px; color:#B0703E; margin-bottom:8px; }
+  .modal-sec p { font-size:15px; color:#6B5548; line-height:1.8; }
+  .modal-tip { margin-top:24px; padding:16px 18px; background:#E1F5EE; border-radius:16px;
+               font-size:13px; color:#3F6B55; }
+
+  .toast {
+    position:fixed; bottom:40px; left:50%; transform:translateX(-50%) translateY(100px);
+    background:var(--brown); color:#fff; padding:14px 28px; border-radius:24px;
+    font-size:15px; z-index:400; opacity:0; transition:all .3s; pointer-events:none;
+  }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+  @media (max-width:1000px) { .cat-grid { grid-template-columns:repeat(3,1fr); } }
+  @media (max-width:760px) {
+    .nav-links { display:none; }
+    .cat-grid { grid-template-columns:repeat(2,1fr); }
+    .page-head h1 { font-size:32px; }
+    .head-stats { gap:20px; }
+    .modal-inner { flex-direction:column; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="logo display-font"><span class="logo-mark">🐾</span>内大猫协</a>
+    <div class="nav-links">
+      <a href="index.html">首页</a>
+      <a href="cats.html" class="active">猫咪图鉴</a>
+      <a href="index.html#about">关于我们</a>
+      <a href="index.html#activities">活动动态</a>
+      <a href="index.html#join">加入我们</a>
+    </div>
+    <a href="index.html#pet" class="nav-cta">撸猫去 →</a>
+  </div>
+</nav>
+
+<section class="page-head">
+  <div class="container">
+    <a href="index.html" class="back-link">← 回到首页</a>
+    <h1 class="display-font">猫咪图鉴</h1>
+    <p>在册的每一位校园明星，点开看看它们的故事</p>
+    <div class="head-stats" id="headStats">
+      <div class="head-stat"><b id="statTotal">—</b><span>在册猫咪</span></div>
+      <div class="head-stat"><b id="statAvg">—</b><span>平均亲人程度</span></div>
+      <div class="head-stat"><b id="statSpots">—</b><span>出没地点</span></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-bottom:80px">
+  <div class="container">
+    <div class="filter-bar">
+      <div class="search-box">
+        <span class="ico">🔍</span>
+        <input type="text" id="searchInput" placeholder="搜猫名、出没地点、性格…">
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">亲人程度</span>
+        <button class="chip on" data-friend="all">全部</button>
+        <button class="chip" data-friend="5">★★★★★</button>
+        <button class="chip" data-friend="4">★★★★☆+</button>
+        <button class="chip" data-friend="3">★★★☆☆+</button>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">排序</span>
+        <select class="sort-select" id="sortSelect">
+          <option value="default">默认</option>
+          <option value="friendly">亲人程度高→低</option>
+          <option value="name">按名字</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="cat-grid" id="catGrid">
+      <div class="empty-tip"><div class="big">🐾</div>正在读取猫咪档案…</div>
+    </div>
+  </div>
+</section>
+
+<!-- 详情弹窗 -->
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div class="modal-photo">
+      <img id="mImg" src="" alt="">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <h2 class="display-font" id="mName"></h2>
+      <div class="modal-sub" id="mSub"></div>
+      <div class="modal-tags" id="mTags"></div>
+      <div class="modal-desc" id="mDesc"></div>
+      <div class="modal-sec"><h4>常出没地点</h4><p id="mSpots"></p></div>
+      <div class="modal-sec"><h4>最爱做的事</h4><p id="mLikes"></p></div>
+      <div class="modal-tip">💡 在首页上传照片，AI 可以帮你认出它是谁</div>
+      <a href="index.html#pet" class="btn btn-primary" style="display:inline-block;margin-top:20px;padding:13px 28px;border-radius:26px;background:var(--orange);color:#fff;font-weight:700;font-size:15px;">去撸猫 →</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const API = 'http://localhost:5000/cats';
+  let ALL = [];
+  let filterFriend = 'all';
+  let keyword = '';
+  let sortBy = 'default';
+
+  // 亲人程度转数字：★=1
+  function starScore(s) { return (s.match(/★/g) || []).length; }
+
+  async function load() {
+    try {
+      const resp = await fetch(API);
+      const data = await resp.json();
+      if (!data.ok) throw new Error('bad');
+      ALL = data.cats || [];
+      updateHeadStats();
+      render();
+    } catch (e) {
+      document.getElementById('catGrid').innerHTML =
+        '<div class="empty-tip"><div class="big">😿</div>档案暂不可用<br><br>请先启动后端服务：python backend/app.py</div>';
+    }
+  }
+
+  function updateHeadStats() {
+    document.getElementById('statTotal').textContent = ALL.length;
+    const avg = ALL.length
+      ? (ALL.reduce((s,c)=>s+starScore(c.friendly),0)/ALL.length).toFixed(1) : '—';
+    document.getElementById('statAvg').textContent = avg;
+    const spots = new Set();
+    ALL.forEach(c => (c.spots||[]).forEach(s => spots.add(s)));
+    document.getElementById('statSpots').textContent = spots.size;
+  }
+
+  function filtered() {
+    let list = ALL.filter(c => {
+      if (filterFriend !== 'all' && starScore(c.friendly) < Number(filterFriend)) return false;
+      if (keyword) {
+        const k = keyword.toLowerCase();
+        const hay = [c.cat, c.friendly, c.likes, c.intro, ...(c.spots||[])].join(' ').toLowerCase();
+        if (!hay.includes(k)) return false;
+      }
+      return true;
+    });
+    if (sortBy === 'friendly') list = [...list].sort((a,b)=>starScore(b.friendly)-starScore(a.friendly));
+    if (sortBy === 'name') list = [...list].sort((a,b)=>a.cat.localeCompare(b.cat,'zh'));
+    return list;
+  }
+
+  function render() {
+    const list = filtered();
+    const grid = document.getElementById('catGrid');
+    if (!list.length) {
+      grid.innerHTML = '<div class="empty-tip"><div class="big">🔍</div>没找到符合条件的猫咪<br>换个关键词试试？</div>';
+      return;
+    }
+    grid.innerHTML = list.map(c => {
+      const photo = c.hasPhoto
+        ? '<img src="' + c.photoUrl + '" alt="' + c.cat + '" loading="lazy" onerror="this.parentElement.innerHTML=\'<span>暂无照片</span>\'">'
+        : '<span>暂无照片</span>';
+      const spot = (c.spots && c.spots.length) ? c.spots[0] : '校园各处';
+      return '<div class="cat-card" onclick="openModal(\'' + c.cat + '\')">' +
+        '<div class="photo">' + photo + '<span class="star-badge">' + (c.friendly||'') + '</span></div>' +
+        '<div class="info"><h3 class="display-font">' + c.cat + '</h3>' +
+        '<div class="spot">' + spot + '</div></div></div>';
+    }).join('');
+  }
+
+  function openModal(name) {
+    const c = ALL.find(x => x.cat === name);
+    if (!c) return;
+    document.getElementById('mImg').src = c.hasPhoto ? c.photoUrl : '';
+    document.getElementById('mImg').style.display = c.hasPhoto ? 'block' : 'none';
+    document.getElementById('mName').textContent = c.cat;
+    document.getElementById('mSub').textContent = '亲人程度 ' + (c.friendly||'—');
+    const tags = [];
+    if (c.likes) tags.push('❤️ ' + c.likes);
+    if (c.intro) tags.push('📝 已建档');
+    document.getElementById('mTags').innerHTML = tags.map(t=>'<span class="modal-tag">'+t+'</span>').join('');
+    document.getElementById('mDesc').textContent = c.intro || '这只猫还没有留下介绍，等你来写。';
+    document.getElementById('mSpots').textContent = (c.spots && c.spots.length) ? c.spots.join('、') : '校园各处';
+    document.getElementById('mLikes').textContent = c.likes || '暂未记录';
+    document.getElementById('modal').classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    document.getElementById('modal').classList.remove('show');
+    document.body.style.overflow = '';
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  // 筛选交互
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', function() {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+      this.classList.add('on');
+      filterFriend = this.dataset.friend;
+      render();
+    });
+  });
+  document.getElementById('searchInput').addEventListener('input', function() {
+    keyword = this.value.trim();
+    render();
+  });
+  document.getElementById('sortSelect').addEventListener('change', function() {
+    sortBy = this.value;
+    render();
+  });
+
+  load();
+</script>
+</body>
+</html>

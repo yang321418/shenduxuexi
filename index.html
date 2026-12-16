@@ -1,0 +1,1786 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>内大猫协 · 在线撸猫</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --cream: #FFF8EE;
+    --cream-deep: #F3E7D3;
+    --orange: #F4A261;
+    --orange-deep: #E8935A;
+    --brown: #5C4033;
+    --brown-light: #8A7363;
+    --mint: #A8D5BA;
+    --white: #FFFDF9;
+  }
+  body {
+    font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    background: var(--cream);
+    color: var(--brown);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  .display-font { font-family: "ZCOOL KuaiLe", "Microsoft YaHei", sans-serif; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+  a { text-decoration: none; color: inherit; }
+
+  /* ===== 导航栏 ===== */
+  .navbar {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(255,248,238,.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(92,64,51,.06);
+  }
+  .nav-inner {
+    max-width: 1200px; margin: 0 auto; padding: 18px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font-size: 22px; }
+  .logo-mark {
+    width: 36px; height: 36px; border-radius: 12px;
+    background: var(--orange); display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .nav-links { display: flex; gap: 36px; font-size: 15px; }
+  .nav-links a { color: var(--brown-light); transition: color .2s; }
+  .nav-links a:hover, .nav-links a.active { color: var(--orange-deep); font-weight: 700; }
+  .nav-cta {
+    background: var(--orange); color: #fff; padding: 10px 22px;
+    border-radius: 24px; font-size: 14px; font-weight: 700;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(244,162,97,.4); }
+
+  /* ===== 通用区块 ===== */
+  section { scroll-margin-top: 80px; }
+  .section-tag {
+    display: inline-block; background: #FBE9D7; color: #B0703E;
+    padding: 5px 16px; border-radius: 16px; font-size: 13px; font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .section-title { font-size: 36px; margin-bottom: 10px; }
+  .section-sub { color: var(--brown-light); font-size: 16px; }
+  .center { text-align: center; }
+
+  /* ===== Hero ===== */
+  .hero { padding: 70px 0 60px; }
+  .hero-inner { display: flex; align-items: center; gap: 64px; }
+  .hero-text { flex: 1; }
+  .hero-badge {
+    display: inline-block; background: #FBE9D7; color: #B0703E;
+    padding: 7px 18px; border-radius: 20px; font-size: 14px; font-weight: 600;
+    margin-bottom: 24px;
+  }
+  .hero h1 { font-size: 56px; line-height: 1.25; margin-bottom: 20px; }
+  .hero p { font-size: 18px; color: var(--brown-light); margin-bottom: 32px; }
+  .btn-row { display: flex; gap: 16px; flex-wrap: wrap; }
+  .btn {
+    padding: 15px 32px; border-radius: 28px; font-size: 16px; font-weight: 700;
+    cursor: pointer; border: none; transition: transform .2s, box-shadow .2s;
+    font-family: inherit;
+  }
+  .btn-primary { background: var(--orange); color: #fff; }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(244,162,97,.45); }
+  .btn-ghost { background: #fff; color: var(--orange-deep); border: 2px solid var(--orange); }
+  .btn-ghost:hover { transform: translateY(-2px); }
+  .hero-visual { flex: 1; max-width: 520px; }
+  .hero-visual img {
+    width: 100%; border-radius: 40px; display: block;
+    box-shadow: 0 24px 60px rgba(92,64,51,.12);
+  }
+
+  /* ===== 撸猫互动区 ===== */
+  .pet-zone { background: var(--white); padding: 80px 0; }
+  .pet-head { margin-bottom: 40px; }
+  .pet-game {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 48px;
+    background: #FFF8EE; border-radius: 32px; padding: 40px;
+    box-shadow: 0 12px 40px rgba(92,64,51,.06);
+  }
+  .cat-stage { position: relative; }
+  .cat-img-wrap {
+    position: relative; width: 100%; aspect-ratio: 1;
+    border-radius: 28px; overflow: hidden; background: #F7EDE0;
+    cursor: pointer;
+  }
+  .cat-img-wrap img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    transition: transform .25s ease, opacity .3s;
+  }
+  .cat-img-wrap:active img { transform: scale(.96); }
+  .bubble {
+    position: absolute; background: #fff; padding: 10px 18px; border-radius: 20px;
+    font-size: 15px; font-weight: 700; color: var(--orange-deep);
+    box-shadow: 0 6px 20px rgba(92,64,51,.12); pointer-events: none;
+    animation: floatUp 1.4s ease-out forwards;
+  }
+  @keyframes floatUp {
+    0% { opacity: 0; transform: translateY(10px) scale(.8); }
+    20% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-60px) scale(1); }
+  }
+  .heart-particle {
+    position: absolute; font-size: 24px; pointer-events: none;
+    animation: heartFloat 1.2s ease-out forwards;
+  }
+  @keyframes heartFloat {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-100px) scale(1.5); }
+  }
+  .pet-controls { display: flex; flex-direction: column; justify-content: center; gap: 24px; }
+  .affinity-box { background: #fff; border-radius: 20px; padding: 24px; }
+  .affinity-label { display: flex; justify-content: space-between; font-size: 15px; margin-bottom: 12px; }
+  .affinity-label strong { color: var(--orange-deep); font-size: 18px; }
+  .bar-bg { height: 14px; background: #F3E7D3; border-radius: 10px; overflow: hidden; }
+  .bar-fill {
+    height: 100%; width: 0%; background: linear-gradient(90deg, #F4A261, #E8935A);
+    border-radius: 10px; transition: width .5s cubic-bezier(.2,.8,.2,1);
+  }
+  .affinity-hint { font-size: 13px; color: var(--brown-light); margin-top: 10px; }
+  .action-buttons { display: flex; flex-direction: column; gap: 12px; }
+  .action-btn {
+    display: flex; align-items: center; gap: 14px; width: 100%;
+    background: #fff; border: 2px solid transparent; border-radius: 18px;
+    padding: 16px 20px; cursor: pointer; text-align: left;
+    font-family: inherit; font-size: 16px; transition: all .2s;
+  }
+  .action-btn:hover { border-color: var(--orange); transform: translateX(4px); }
+  .action-btn .icon {
+    width: 44px; height: 44px; border-radius: 14px; background: #FBE9D7;
+    display: flex; align-items: center; justify-content: center; font-size: 22px;
+    flex-shrink: 0;
+  }
+  .action-btn .info { flex: 1; }
+  .action-btn .info small { display: block; color: var(--brown-light); font-size: 13px; }
+  .reward { color: var(--orange-deep); font-weight: 700; font-size: 14px; }
+  .status-cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; margin-top: 48px; }
+  .status-card {
+    background: #fff; border-radius: 24px; padding: 16px;
+    box-shadow: 0 8px 24px rgba(92,64,51,.06); transition: transform .2s;
+  }
+  .status-card:hover { transform: translateY(-4px); }
+  .status-card img { width: 100%; aspect-ratio: 1.4; object-fit: cover; border-radius: 16px; }
+  .status-card h4 { margin: 14px 0 6px; font-size: 18px; }
+  .status-card p { font-size: 13px; color: var(--brown-light); }
+
+  /* ===== AI 识别区 ===== */
+  .ai-zone { background: var(--cream-deep); padding: 80px 0; }
+  .steps { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; margin-top: 40px; }
+  .step { background: var(--white); border-radius: 24px; padding: 32px; }
+  .step-num {
+    width: 48px; height: 48px; border-radius: 16px; background: var(--orange);
+    color: #fff; font-size: 24px; font-weight: 700; display: flex;
+    align-items: center; justify-content: center; margin-bottom: 16px;
+  }
+  .step h4 { font-size: 20px; margin-bottom: 6px; }
+  .step p { color: var(--brown-light); font-size: 14px; }
+  .demo-box {
+    margin-top: 40px; background: var(--white); border-radius: 28px;
+    padding: 32px; display: flex; gap: 32px; align-items: center;
+  }
+  .upload-zone {
+    flex: 0 0 300px; height: 200px; border: 3px dashed var(--orange);
+    border-radius: 20px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; cursor: pointer;
+    background: #FFFCF7; transition: background .2s; text-align: center;
+  }
+  .upload-zone:hover { background: #FBE9D7; }
+  .upload-zone .up-icon { font-size: 40px; margin-bottom: 8px; }
+  .upload-zone p { font-size: 14px; color: var(--brown-light); }
+  .upload-zone img { width: 100%; height: 100%; object-fit: cover; border-radius: 16px; }
+  .demo-result { flex: 1; }
+  .demo-result h3 { font-size: 22px; margin-bottom: 12px; }
+  .demo-result p { color: var(--brown-light); margin-bottom: 16px; }
+  .result-card {
+    background: #FBE9D7; border-radius: 18px; padding: 20px;
+    display: none;
+  }
+  .result-card.show { display: block; animation: fadeIn .4s; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .result-card h4 { font-size: 24px; color: var(--orange-deep); margin-bottom: 8px; }
+  .result-card .conf { display:inline-block; background:#fff; color:#B0703E;
+                      padding:3px 12px; border-radius:12px; font-size:13px;
+                      font-weight:600; margin-left:8px; vertical-align:middle; }
+  .result-card p { margin:0; font-size:14px; line-height:1.8; }
+  .result-card .spots { color:#8A7363; margin-top:4px; }
+  .result-card.unknown { background:#EEF4F0; }
+  .result-card.unknown h4 { color:#4E7C63; }
+  .result-card .hint-line { font-size:13px; color:#8A7363; margin-top:10px;
+                            padding-top:10px; border-top:1px dashed rgba(92,64,51,.15); }
+  .loading { color: var(--orange-deep); font-weight: 700; display: none; }
+  .loading.show { display: block; }
+
+  /* ===== 档案区 ===== */
+  .cats-zone { padding: 80px 0; background: var(--white); }
+  .cats-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+  .cats-head a { color: var(--orange-deep); font-weight: 700; }
+  .cats-tools { display: flex; align-items: center; gap: 16px; }
+  .mini-select {
+    padding: 8px 14px; border: 1.5px solid #EFE3D2; border-radius: 20px; font-size: 14px;
+    font-family: inherit; background: #FFFDF9; color: var(--brown); cursor: pointer;
+  }
+  .mini-select:focus { outline: none; border-color: var(--orange); }
+  .cat-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 28px; }
+  .cat-card {
+    background: #fff; border-radius: 24px; overflow: hidden;
+    box-shadow: 0 8px 24px rgba(92,64,51,.08); transition: transform .2s;
+  }
+  .cat-card:hover { transform: translateY(-6px); }
+  .cat-card .photo { height: 260px; background: #F7EDE0; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #B5A392; position: relative; overflow: hidden; }
+  .cat-card .photo img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; transition: transform .35s; }
+  .cat-card:hover .photo img { transform: scale(1.06); }
+  .cat-card .photo .photo-hint {
+    position: absolute; bottom: 10px; right: 10px; background: rgba(0,0,0,.45);
+    color: #fff; padding: 3px 10px; border-radius: 10px; font-size: 11px;
+    opacity: 0; transition: opacity .25s; pointer-events: none;
+  }
+  .cat-card:hover .photo .photo-hint { opacity: 1; }
+  .cat-card .info { padding: 20px 24px; }
+  .cat-card .info h3 { font-size: 22px; margin-bottom: 6px; }
+  .cat-card .info p { font-size: 14px; color: var(--brown-light); line-height: 1.7; }
+
+  /* ===== 照片放大预览 ===== */
+  .lightbox {
+    position: fixed; inset: 0; background: rgba(45,32,24,.88);
+    display: none; align-items: center; justify-content: center;
+    z-index: 300; cursor: zoom-out; padding: 40px;
+  }
+  .lightbox.show { display: flex; }
+  .lightbox img { max-width: 90%; max-height: 90%; border-radius: 16px; box-shadow: 0 24px 80px rgba(0,0,0,.5); }
+  .lightbox .lb-name {
+    position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+    color: #fff; font-size: 20px; font-weight: 700; letter-spacing: 1px;
+  }
+
+  /* ===== 关于区 ===== */
+  .about-zone { background: var(--orange); color: #fff; padding: 80px 0; }
+  .about-inner { display: flex; gap: 64px; align-items: center; }
+  .about-text { flex: 1; }
+  .about-text h2 { font-size: 36px; margin-bottom: 20px; }
+  .about-text p { font-size: 17px; color: #FFF4EA; margin-bottom: 32px; line-height: 1.8; }
+  .stats { display: flex; gap: 48px; }
+  .stat-num { font-size: 32px; font-weight: 700; }
+  .stat-label { font-size: 14px; color: #FFF4EA; }
+  .about-visual { flex: 0 0 380px; height: 280px; background: #FFE0C0; border-radius: 32px; display: flex; align-items: center; justify-content: center; color: #C88A50; }
+  .about-visual img { width: 100%; height: 100%; object-fit: cover; border-radius: 32px; }
+  .about-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+  .about-pill { background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.28);
+                padding: 7px 16px; border-radius: 16px; font-size: 14px; color: #fff; }
+
+  /* ===== 活动动态区 ===== */
+  .act-zone { background: var(--white); padding: 80px 0; }
+  .act-head { text-align: center; margin-bottom: 44px; }
+  .timeline { position: relative; max-width: 760px; margin: 0 auto; }
+  .timeline::before { content: ''; position: absolute; left: 11px; top: 12px; bottom: 12px;
+                      width: 2px; background: linear-gradient(180deg, #F4A261, #A8D5BA); border-radius: 2px; }
+  .tl-item { position: relative; padding-left: 46px; margin-bottom: 34px; }
+  .tl-item:last-child { margin-bottom: 0; }
+  .tl-dot { position: absolute; left: 0; top: 5px; width: 24px; height: 24px; border-radius: 50%;
+            background: #fff; border: 3px solid var(--orange); }
+  .tl-item:last-child .tl-dot { border-color: var(--mint); }
+  .tl-date { font-size: 13px; color: #B0703E; font-weight: 600; margin-bottom: 4px; }
+  .tl-title { font-size: 19px; font-weight: 700; color: #5C4033; margin-bottom: 5px; }
+  .tl-desc { font-size: 14px; color: #8A7363; line-height: 1.7; }
+
+  /* ===== 加入我们区 ===== */
+  .join-zone { background: var(--cream-deep); padding: 80px 0; }
+  .join-inner { display: flex; gap: 56px; align-items: center; }
+  .join-text { flex: 1; }
+  .join-text h2 { font-size: 34px; margin-bottom: 16px; }
+  .join-text > p { color: #8A7363; font-size: 16px; line-height: 1.8; margin-bottom: 26px; }
+  .join-list { list-style: none; display: flex; flex-direction: column; gap: 14px; margin-bottom: 30px; }
+  .join-list li { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; color: #6B5548; }
+  .join-list .tick { width: 22px; height: 22px; border-radius: 50%; background: var(--mint);
+                     color: #fff; font-size: 13px; display: flex; align-items: center;
+                     justify-content: center; flex-shrink: 0; margin-top: 2px; }
+  .join-form { flex: 0 0 400px; background: #fff; border-radius: 28px; padding: 32px;
+                box-shadow: 0 16px 44px rgba(92,64,51,.10); }
+  .join-form h3 { font-size: 21px; margin-bottom: 18px; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 13px; color: #8A7363; margin-bottom: 6px; }
+  .field input, .field select {
+    width: 100%; padding: 11px 14px; border: 1.5px solid #EFE3D2; border-radius: 12px;
+    font-size: 15px; font-family: inherit; background: #FFFDF9; color: #5C4033;
+    transition: border-color .2s, background .2s;
+  }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--orange); background: #fff; }
+  .join-form .btn { width: 100%; margin-top: 6px; }
+  .form-msg { display: none; margin-top: 14px; padding: 11px 16px; border-radius: 12px;
+              background: #E1F5EE; color: #3F6B55; font-size: 14px; }
+  .form-msg.show { display: block; }
+
+  /* ===== 页脚 ===== */
+  footer { background: var(--brown); color: #FFF8EE; padding: 48px 0 32px; }
+  .foot-top { display: flex; justify-content: space-between; padding-bottom: 24px; border-bottom: 1px solid rgba(255,255,255,.1); }
+  .foot-cols { display: flex; gap: 72px; }
+  .foot-col h4 { font-size: 14px; color: #BFA894; margin-bottom: 12px; font-weight: 600; }
+  .foot-col a, .foot-col span { display: block; font-size: 14px; color: #E8D5C4; margin-bottom: 8px; }
+  .foot-col a:hover { color: #fff; }
+  .foot-social { display: flex; gap: 10px; margin-top: 14px; }
+  .foot-social a { width: 36px; height: 36px; border-radius: 12px; background: rgba(255,255,255,.1);
+                   display: flex; align-items: center; justify-content: center; font-size: 17px;
+                   margin: 0; transition: background .2s, transform .2s; }
+  .foot-social a:hover { background: var(--orange); transform: translateY(-3px); }
+  .foot-qr { width: 88px; height: 88px; background: rgba(255,255,255,.1); border-radius: 14px;
+             display: flex; align-items: center; justify-content: center; font-size: 11px;
+             color: #BFA894; text-align: center; margin-top: 14px; }
+  .foot-links a:hover { color: #fff; }
+  .foot-bottom { text-align: center; margin-top: 24px; font-size: 13px; color: #BFA894; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%) translateY(100px);
+    background: var(--brown); color: #fff; padding: 14px 28px; border-radius: 24px;
+    font-size: 15px; z-index: 200; opacity: 0; transition: all .3s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ===== 手势撸猫 =====
+     摄像头画面与猫同屏，手（或鼠标）移动到猫身体的不同区域触发不同反应 */
+  .gesture-bar {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    background: #FFF3E4; border: 1px solid #FBE0C0; border-radius: 20px;
+    padding: 12px 18px; margin-bottom: 20px; font-size: 14px; color: #B0703E;
+  }
+  .gesture-bar .gb-title { font-weight: 700; }
+  .gesture-bar .gb-hint { color: #A08D7C; font-size: 13px; }
+  .gb-btn {
+    background: var(--orange); color: #fff; border: none; padding: 9px 20px;
+    border-radius: 18px; font-size: 14px; font-weight: 700; cursor: pointer;
+    font-family: inherit; transition: transform .2s, background .2s;
+  }
+  .gb-btn:hover { transform: translateY(-2px); }
+  .gb-btn.ghost { background: #fff; color: var(--orange-deep); border: 1.5px solid var(--orange); }
+  .gb-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+  /* 激光笔按钮：开启时红光常亮 */
+  .laser-btn { background: #fff; color: #C81E14; border: 1.5px solid rgba(255,59,48,.4); }
+  .laser-btn.on {
+    background: #ff3b30; color: #fff; border-color: #ff3b30;
+    box-shadow: 0 0 0 4px rgba(255,59,48,.16), 0 0 14px rgba(255,59,48,.5);
+  }
+  .gb-status { margin-left: auto; font-size: 13px; color: #8A7363; display: flex; align-items: center; gap: 8px; }
+  .gb-dot { width: 8px; height: 8px; border-radius: 50%; background: #C4B5A5; }
+  .gb-dot.live { background: #5DCAA5; box-shadow: 0 0 0 3px rgba(93,202,165,.25); }
+  .gb-dot.err { background: #D85A30; }
+
+  .pet-game.gesture-on { grid-template-columns: 1fr 300px; }
+  .cam-panel {
+    position: absolute; right: 16px; bottom: 16px; width: 200px; height: 150px;
+    border-radius: 16px; overflow: hidden; background: #2C2119;
+    box-shadow: 0 8px 24px rgba(0,0,0,.28); display: none; z-index: 5;
+  }
+  .cam-panel.show { display: block; }
+  .cam-panel video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+  .cam-panel canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .cam-hint {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 5px 10px;
+    background: rgba(0,0,0,.55); color: #fff; font-size: 11px; text-align: center;
+  }
+  .cam-loading {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 12px; text-align: center; padding: 10px; line-height: 1.6;
+  }
+
+  /* 触点光标（跟随手或鼠标） */
+  .hand-cursor {
+    position: absolute; width: 44px; height: 44px; border-radius: 50%;
+    border: 3px solid rgba(244,162,97,.9); background: rgba(244,162,97,.18);
+    pointer-events: none; z-index: 6; transform: translate(-50%,-50%) scale(.6);
+    opacity: 0; visibility: hidden;
+    transition: transform .2s, border-color .2s, background .2s;
+    display: flex; align-items: center; justify-content: center; font-size: 19px;
+  }
+  .hand-cursor.show { opacity: 1; visibility: visible; transform: translate(-50%,-50%) scale(1); }
+  .hand-cursor.on-cat { border-color: #5DCAA5; background: rgba(93,202,165,.25); }
+  .hand-cursor.pinch { border-color: #E8935A; background: rgba(232,147,90,.3); transform: translate(-50%,-50%) scale(.82); }
+
+  /* 猫身上的可触摸热区 */
+  .cat-hotspots { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+  .hotspot {
+    position: absolute; border-radius: 50%; border: 2px dashed rgba(244,162,97,.55);
+    display: flex; align-items: center; justify-content: center; font-size: 12px;
+    color: #B0703E; background: rgba(251,233,215,.55); opacity: 0; transition: opacity .25s;
+    font-weight: 700;
+  }
+  .hotspot.show { opacity: 1; }
+  .hotspot.hit { border-color: #5DCAA5; background: rgba(93,202,165,.3); color: #3F6B55; }
+  .hotspot-label {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    background: rgba(92,64,51,.88); color: #fff; padding: 4px 12px; border-radius: 12px;
+    font-size: 12px; white-space: nowrap; opacity: 0; transition: opacity .2s; font-weight: 600;
+  }
+  .hotspot-label.show { opacity: 1; }
+
+  /* 猫的反应特效 */
+  .react-fx {
+    position: absolute; pointer-events: none; z-index: 7; font-size: 30px;
+    animation: fxFloat 1.1s ease-out forwards;
+  }
+  @keyframes fxFloat {
+    0% { opacity: 0; transform: translateY(0) scale(.5); }
+    25% { opacity: 1; transform: translateY(-14px) scale(1.2); }
+    100% { opacity: 0; transform: translateY(-64px) scale(1); }
+  }
+  .cat-img-wrap.petted { animation: catSquint .5s ease; }
+  @keyframes catSquint {
+    0%,100% { transform: scale(1); }
+    45% { transform: scale(1.035) translateY(-4px); }
+  }
+  .gesture-legend {
+    display: flex; gap: 18px; flex-wrap: wrap; margin-top: 16px;
+    font-size: 13px; color: #8A7363;
+  }
+  .gesture-legend span { display: flex; align-items: center; gap: 6px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+  /* ===== 动态小呆：CSS 关键帧驱动的角色动画 ===== */
+  .pet-stage-anim {
+    position: relative; width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1;   /* 压低层级，保证激光点/热区等交互层能显示在猫上方 */
+  }
+  .pet-figure {
+    position: relative; width: 78%; max-width: 380px;
+    animation: petIdle 3.6s ease-in-out infinite;
+    transform-origin: 50% 92%;
+    filter: drop-shadow(0 14px 22px rgba(92,64,51,.18));
+    transition: opacity .28s;
+    z-index: 0;   /* filter 会创建层叠上下文，显式压低，保证交互层在上 */
+  }
+  .pet-figure img { width: 100%; height: auto; display: block; max-height: 96%; object-fit: contain; }
+  /* 趴姿图较宽，压窄一点避免顶满容器 */
+  .pet-figure img[src*="pet_idle"] { width: 94%; margin: 0 auto; }
+
+  /* 待机：轻微呼吸 + 偶尔歪头 */
+  @keyframes petIdle {
+    0%, 100% { transform: translateY(0) rotate(-1deg) scale(1); }
+    50%      { transform: translateY(-7px) rotate(1.2deg) scale(1.018); }
+  }
+  /* 被摸头：开心地向上蹭 */
+  @keyframes petHead {
+    0%   { transform: translateY(0) rotate(0) scale(1); }
+    30%  { transform: translateY(-16px) rotate(-7deg) scale(1.06); }
+    55%  { transform: translateY(-22px) rotate(-9deg) scale(1.08); }
+    100% { transform: translateY(0) rotate(0) scale(1); }
+  }
+  /* 撸背：左右摇摆 */
+  @keyframes petBack {
+    0%   { transform: translateY(0) rotate(0) scale(1); }
+    25%  { transform: translateY(-6px) rotate(4deg) scale(1.03); }
+    50%  { transform: translateY(-9px) rotate(-4deg) scale(1.05); }
+    75%  { transform: translateY(-6px) rotate(3deg) scale(1.03); }
+    100% { transform: translateY(0) rotate(0) scale(1); }
+  }
+  /* 挠肚：缩成一团再舒展 */
+  @keyframes petBelly {
+    0%   { transform: scale(1) rotate(0); }
+    35%  { transform: scale(1.07, .93) rotate(3deg); }
+    70%  { transform: scale(.97, 1.05) rotate(-2deg); }
+    100% { transform: scale(1) rotate(0); }
+  }
+  /* 逗猫：跳起来追 */
+  @keyframes petJump {
+    0%   { transform: translateY(0) rotate(0) scale(1); }
+    20%  { transform: translateY(4px) rotate(-3deg) scale(.97,1.03); }
+    45%  { transform: translateY(-34px) rotate(6deg) scale(1.05); }
+    70%  { transform: translateY(-12px) rotate(-4deg) scale(1.02); }
+    100% { transform: translateY(0) rotate(0) scale(1); }
+  }
+  /* 满级：开心地转圈 */
+  @keyframes petSpin {
+    0%   { transform: translateY(0) rotate(0) scale(1); }
+    30%  { transform: translateY(-18px) rotate(-12deg) scale(1.08); }
+    60%  { transform: translateY(-10px) rotate(12deg) scale(1.06); }
+    100% { transform: translateY(0) rotate(0) scale(1); }
+  }
+
+  .pet-figure.anim-head  { animation: petHead  .9s ease; }
+  .pet-figure.anim-back  { animation: petBack  .8s ease; }
+  .pet-figure.anim-belly { animation: petBelly .8s ease; }
+  .pet-figure.anim-wave  { animation: petJump  .85s ease; }
+  .pet-figure.anim-spin  { animation: petSpin 1.1s ease; }
+  .pet-figure.anim-off   { opacity: 0; }
+
+  /* ===== 激光笔：红点 + 光晕 + 拖尾 =====
+     注意：显隐与尺寸都不依赖 CSS 过渡。
+     原因：后台标签页里 CSS 过渡会被节流停住（CSSTransition 一直 running），
+     若用过渡控制 opacity/transform，元素会卡在不可见状态。
+     这里改用 visibility + opacity 瞬切，尺寸用 width/height 而非 scale。 */
+  .laser-dot {
+    position: absolute; width: 0; height: 0; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff, #ff3b30 45%, #c81e14 100%);
+    box-shadow: 0 0 10px 3px rgba(255,59,48,.75), 0 0 26px 8px rgba(255,59,48,.32);
+    pointer-events: none; z-index: 8;
+    transform: translate(-50%,-50%);
+    opacity: 0; visibility: hidden;
+  }
+  .laser-dot.show {
+    opacity: 1; visibility: visible;
+    width: 14px; height: 14px;
+  }
+  /* 猫扑中光点时，光点会"炸开"一下 */
+  .laser-dot.caught {
+    width: 26px; height: 26px;
+    opacity: 0;
+  }
+  .laser-trail {
+    position: absolute; width: 7px; height: 7px; border-radius: 50%;
+    background: rgba(255,59,48,.55); pointer-events: none; z-index: 7;
+    animation: trailFade .5s ease-out forwards;
+  }
+  @keyframes trailFade {
+    0%   { opacity: .8; transform: translate(-50%,-50%) scale(1); }
+    100% { opacity: 0;  transform: translate(-50%,-50%) scale(.2); }
+  }
+  /* 猫扑击的残影 */
+  .laser-paw {
+    position: absolute; font-size: 26px; pointer-events: none; z-index: 9;
+    animation: pawHit .6s ease-out forwards;
+  }
+  @keyframes pawHit {
+    0%   { opacity: 0; transform: translate(-50%,-50%) scale(.4) rotate(-20deg); }
+    30%  { opacity: 1; transform: translate(-50%,-50%) scale(1.25) rotate(8deg); }
+    100% { opacity: 0; transform: translate(-50%,-180%) scale(1) rotate(0); }
+  }
+
+  /* 猫盯着光点：身体朝光点方向倾斜 */
+  .pet-figure.track {
+    transition: transform .12s linear;
+    animation: none;
+    transform: translate(var(--track-x, 0px), var(--track-y, 0px)) rotate(var(--track-r, 0deg));
+  }
+  /* 扑击：朝光点猛冲一下 */
+  @keyframes petPounce {
+    0%   { transform: translate(0,0) scale(1,1); }
+    18%  { transform: translate(var(--px,0px), calc(var(--py,0px) + 6px)) scale(.92,1.08); }
+    45%  { transform: translate(var(--px,0px), var(--py,0px)) scale(1.16,.9); }
+    70%  { transform: translate(calc(var(--px,0px) * .6), calc(var(--py,0px) * .6)) scale(1.04,.98); }
+    100% { transform: translate(0,0) scale(1,1); }
+  }
+  .pet-figure.anim-pounce {
+    animation: petPounce .62s cubic-bezier(.3,.9,.4,1);
+    transition: none;
+  }
+  /* 被激光点吸引时的"注意"姿态：抬头、专注 */
+  .pet-figure.attentive {
+    animation: petAttentive 1.8s ease-in-out infinite;
+  }
+  @keyframes petAttentive {
+    0%, 100% { transform: translateY(0) rotate(-1.5deg) scale(1); }
+    50%      { transform: translateY(-9px) rotate(2deg) scale(1.03); }
+  }
+  .pet-figure.attentive.anim-pounce { animation: petPounce .62s cubic-bezier(.3,.9,.4,1); }
+
+  /* 呼噜声气泡 */
+  .purr-bubble {
+    position: absolute; left: 50%; top: 14%; transform: translateX(-50%);
+    background: #fff; border-radius: 20px; padding: 7px 16px;
+    font-size: 14px; font-weight: 700; color: var(--orange-deep);
+    box-shadow: 0 6px 20px rgba(92,64,51,.14); opacity: 0;
+    transition: opacity .25s; z-index: 6; white-space: nowrap;
+  }
+  .purr-bubble.show { opacity: 1; animation: bubbleFloat 1.6s ease-in-out infinite; }
+  @keyframes bubbleFloat {
+    0%,100% { transform: translateX(-50%) translateY(0); }
+    50%     { transform: translateX(-50%) translateY(-6px); }
+  }
+  /* 状态切换时的图片淡入 */
+  .pet-figure img { transition: opacity .25s; }
+  .pet-figure img.fading { opacity: 0; }
+
+  /* 声音开关 */
+  .sound-toggle {
+    background: #fff; border: 1.5px solid #EFE3D2; border-radius: 18px;
+    padding: 7px 16px; font-size: 13px; color: #8A7363; cursor: pointer;
+    font-family: inherit; transition: all .2s; display: flex; align-items: center; gap: 6px;
+  }
+  .sound-toggle:hover { border-color: var(--orange); color: var(--orange-deep); }
+  .sound-toggle.off { opacity: .55; }
+
+  @media (max-width: 900px) {
+    .nav-links { display: none; }
+    .hero-inner, .pet-game, .about-inner, .demo-box { flex-direction: column; }
+    .hero h1 { font-size: 40px; }
+    .status-cards, .cat-grid, .steps { grid-template-columns: 1fr; }
+    .pet-game { grid-template-columns: 1fr; }
+    .pet-game.gesture-on { grid-template-columns: 1fr; }
+    .upload-zone { flex: auto; width: 100%; }
+    .about-visual { flex: auto; width: 100%; }
+    .cam-panel { width: 140px; height: 105px; }
+    .pet-figure { width: 72%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 导航栏 -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="#top" class="logo display-font"><span class="logo-mark">🐾</span>内大猫协</a>
+    <div class="nav-links">
+      <a href="#top" class="active">首页</a>
+      <a href="cats.html">猫咪图鉴</a>
+      <a href="#about">关于我们</a>
+      <a href="#activities">活动动态</a>
+      <a href="#join">加入我们</a>
+    </div>
+    <a href="#pet" class="nav-cta">撸猫去 →</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero" id="top">
+  <div class="container hero-inner">
+    <div class="hero-text">
+      <span class="hero-badge">🐾 内蒙古大学 · 猫协在线</span>
+      <h1 class="display-font">想撸的猫，<br>现在线上就能撸</h1>
+      <p>上传一张照片，认出校园里的那只它。<br>摸摸头、投喂小鱼干，把云吸猫变成真的互动。</p>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="document.getElementById('pet').scrollIntoView({behavior:'smooth'})">开始撸猫 →</button>
+        <button class="btn btn-ghost" onclick="document.getElementById('cats').scrollIntoView({behavior:'smooth'})">认识猫咪们</button>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <img src="assets/cat-hero.png" alt="治愈系橘猫插画">
+    </div>
+  </div>
+</section>
+
+<!-- 撸猫互动区 -->
+<section class="pet-zone" id="pet">
+  <div class="container">
+    <div class="pet-head center">
+      <span class="section-tag">互动撸猫</span>
+      <h2 class="section-title display-font">摸一下，看看它什么反应</h2>
+      <p class="section-sub">不同的撸法，猫咪会给你不一样的回应</p>
+    </div>
+
+    <div class="gesture-bar">
+      <span class="gb-title">🖐️ 手势撸猫</span>
+      <span class="gb-hint">开启摄像头，用真实的手抚摸它</span>
+      <button class="gb-btn" id="camBtn" onclick="toggleCamera()">开启摄像头</button>
+      <button class="gb-btn ghost" id="mouseBtn" onclick="toggleMouseMode()">用鼠标玩</button>
+      <button class="gb-btn laser-btn" id="laserBtn" onclick="toggleLaser()">🔦 激光笔</button>
+      <button class="sound-toggle" id="soundBtn" onclick="toggleSound()">🔊 音效</button>
+      <a href="camera-test.html" class="sound-toggle" style="text-decoration:none" title="摄像头打不开？点这里逐项排查">🔍 摄像头诊断</a>
+      <span class="gb-status"><span class="gb-dot" id="gbDot"></span><span id="gbText">鼠标模式</span></span>
+    </div>
+
+    <div class="pet-game" id="petGame">
+      <div class="cat-stage">
+        <div class="cat-img-wrap" id="catStage">
+          <!-- 动态小呆：待机呼吸 + 互动时切姿态播动画 -->
+          <div class="pet-stage-anim">
+            <div class="pet-figure" id="petFigure">
+              <img id="petImg" src="assets/pet/pet_idle.png" alt="小呆">
+            </div>
+            <div class="purr-bubble" id="purrBubble">呼噜噜～</div>
+          </div>
+
+          <!-- 身体热区：手/鼠标移动到这些区域会触发不同反应 -->
+          <div class="cat-hotspots" id="hotspots">
+            <div class="hotspot" id="hsHead" style="left:46%;top:10%;width:30%;height:24%;">头</div>
+            <div class="hotspot" id="hsBack" style="left:30%;top:38%;width:42%;height:28%;">背</div>
+            <div class="hotspot" id="hsBelly" style="left:38%;top:66%;width:38%;height:26%;">肚</div>
+            <div class="hotspot-label" id="hsLabel"></div>
+          </div>
+
+          <!-- 触点光标 -->
+          <div class="hand-cursor" id="handCursor">✋</div>
+
+          <!-- 激光笔光点（鼠标/手势都可驱动，猫会追着它跑） -->
+          <div class="laser-dot" id="laserDot"></div>
+
+          <!-- 摄像头小窗 -->
+          <div class="cam-panel" id="camPanel">
+            <video id="camVideo" playsinline muted></video>
+            <canvas id="camCanvas"></canvas>
+            <div class="cam-loading" id="camLoading">正在加载手势识别模型…</div>
+            <div class="cam-hint" id="camHint">手部关键点实时检测</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pet-controls">
+        <div class="affinity-box">
+          <div class="affinity-label"><span>小呆的好感度</span><strong id="affNum">0</strong></div>
+          <div class="bar-bg"><div class="bar-fill" id="affBar"></div></div>
+          <div class="affinity-hint" id="affHint">提示：多摸摸它，好感度满了会有惊喜～</div>
+        </div>
+        <div class="action-buttons">
+          <button class="action-btn" onclick="petCat('head')">
+            <span class="icon">🖐️</span><span class="info">摸摸头<small>它最爱的动作</small></span><span class="reward">+10</span>
+          </button>
+          <button class="action-btn" onclick="petCat('chin')">
+            <span class="icon">😺</span><span class="info">挠下巴<small>会发出呼噜声</small></span><span class="reward">+15</span>
+          </button>
+          <button class="action-btn" onclick="petCat('feed')">
+            <span class="icon">🐟</span><span class="info">投喂小鱼干<small>效果加倍</small></span><span class="reward">+30</span>
+          </button>
+        </div>
+        <div class="gesture-legend">
+          <span><i class="legend-dot" style="background:#F4A261"></i>摸头 +15</span>
+          <span><i class="legend-dot" style="background:#5DCAA5"></i>撸背 +10</span>
+          <span><i class="legend-dot" style="background:#E8935A"></i>挠肚皮 +12</span>
+          <span><i class="legend-dot" style="background:#A8D5BA"></i>挥手逗猫 +8</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="status-cards">
+      <div class="status-card"><img src="assets/pet/pet_idle.png" alt="趴着"><h4>① 趴着发呆</h4><p>小呆最爱趴在电动车座上晒太阳<br>眯着眼，谁也不理</p></div>
+      <div class="status-card"><img src="assets/pet/pet_happy.png" alt="坐姿眯眼"><h4>② 眯眼呼噜</h4><p>被摸头之后坐得端端正正<br>白肚白袜一晃一晃</p></div>
+      <div class="status-card"><img src="assets/pet/pet_nuzzle.png" alt="蹭手"><h4>③ 主动蹭手</h4><p>好感度满格后主动把脸贴过来<br>黑斑脑袋蹭你手心</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- AI 识别区 -->
+<section class="ai-zone" id="ai">
+  <div class="container center">
+    <span class="section-tag">AI 识猫</span>
+    <h2 class="section-title display-font">拍一张，认出它是谁</h2>
+    <p class="section-sub">上传照片 → AI 识别 → 查看它的档案，三步认识校园里的每一只猫</p>
+
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><h4>上传照片</h4><p>拍下你在校园遇到的它</p></div>
+      <div class="step"><div class="step-num">2</div><h4>AI 识别</h4><p>根据花纹与特征认出猫咪</p></div>
+      <div class="step"><div class="step-num">3</div><h4>查看档案</h4><p>名字、性格、出没地全知道</p></div>
+    </div>
+
+    <div class="demo-box">
+      <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+        <div id="uploadPlaceholder"><div class="up-icon">📷</div><p>点击上传猫咪照片<br>（演示用，不会真的训练模型）</p></div>
+        <img id="previewImg" style="display:none" alt="预览">
+      </div>
+      <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="handleUpload(event)">
+      <div class="demo-result">
+        <h3>在线识猫</h3>
+        <p>点击左侧上传一张猫咪照片，看看是不是我们认识的它。</p>
+        <button class="btn btn-primary" onclick="runRecognition()">开始识别</button>
+        <div class="loading" id="loading">🔍 正在分析花纹特征...</div>
+        <div class="result-card" id="resultCard"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 猫咪档案区 -->
+<section class="cats-zone" id="cats">
+  <div class="container">
+    <div class="cats-head">
+      <h2 class="section-title display-font">先认识几位校园明星</h2>
+      <div class="cats-tools">
+        <select class="mini-select" id="homeSort">
+          <option value="default">默认排序</option>
+          <option value="friendly">亲人程度高→低</option>
+          <option value="name">按名字</option>
+        </select>
+        <a href="cats.html">查看全部图鉴 →</a>
+      </div>
+    </div>
+    <div class="cat-grid" id="catGrid">
+      <div class="cat-card"><div class="photo"><span>加载中…</span></div><div class="info"><h3 class="display-font">—</h3><p>正在读取猫咪档案</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 关于区 -->
+<section class="about-zone" id="about">
+  <div class="container about-inner">
+    <div class="about-text">
+      <h2 class="display-font">我们是谁</h2>
+      <p>内蒙古大学猫咪关爱协会，由一群爱猫的同学组成。<br>我们照顾校园里的流浪猫、记录它们的日常，<br>也希望通过这个网站，让更多人认识并喜欢上它们。</p>
+      <div class="stats">
+        <div><div class="stat-num display-font">30+</div><div class="stat-label">在册猫咪</div></div>
+        <div><div class="stat-num display-font">5年</div><div class="stat-label">守护校园</div></div>
+        <div><div class="stat-num display-font">200+</div><div class="stat-label">爱心同学</div></div>
+      </div>
+      <div class="about-pills">
+        <span class="about-pill">🐾 日常喂养</span>
+        <span class="about-pill">💉 绝育送医</span>
+        <span class="about-pill">🏠 领养对接</span>
+        <span class="about-pill">📷 档案记录</span>
+      </div>
+    </div>
+    <div class="about-visual"><img src="assets/about-group.jpg" alt="猫协在册猫咪合影"></div>
+  </div>
+</section>
+
+<!-- 活动动态区 -->
+<section class="act-zone" id="activities">
+  <div class="container">
+    <div class="act-head">
+      <span class="section-tag">活动动态</span>
+      <h2 class="section-title display-font">我们最近做了什么</h2>
+      <p class="section-sub">从一顿饭到一场绝育，都是一点点积起来的</p>
+    </div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-date">2026 年 11 月</div>
+        <div class="tl-title">🐾 秋日暖冬 · 猫窝捐赠</div>
+        <div class="tl-desc">收到爱心同学捐赠的 12 个猫窝与 8 条旧毯子，已全部安置在南湖与宿舍区重点点位。</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-date">2026 年 10 月</div>
+        <div class="tl-title">💉 秋季 TNR 绝育</div>
+        <div class="tl-desc">与动物医院合作完成 7 只流浪猫绝育与耳标，术后恢复良好，已放归原区域。</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-date">2026 年 9 月</div>
+        <div class="tl-title">📷 校园猫咪档案建档</div>
+        <div class="tl-desc">启动「校园明星」影像记录计划，为每只在册猫咪拍摄多角度照片，建立可检索的数字档案。</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-date">2026 年 6 月</div>
+        <div class="tl-title">🎓 领养日 · 毕业季专场</div>
+        <div class="tl-desc">在图书馆前广场举办毕业季领养活动，6 只猫咪成功找到新家，其中 3 位领养人成为长期志愿者。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 加入我们区 -->
+<section class="join-zone" id="join">
+  <div class="container join-inner">
+    <div class="join-text">
+      <span class="section-tag">加入我们</span>
+      <h2 class="display-font">一起照顾它们</h2>
+      <p>不需要专业经验，只需要一点点时间和真心。<br>喂养、拍照、剪指甲、梳毛、陪玩——每件事都有人在做，就够了。</p>
+      <ul class="join-list">
+        <li><span class="tick">✓</span><span>每周至少参与 <strong>1 次</strong> 喂养或清洁排班</span></li>
+        <li><span class="tick">✓</span><span>愿意为猫咪记录照片和日常（档案建设的关键）</span></li>
+        <li><span class="tick">✓</span><span>能稳定参与一整个学期的志愿者更受欢迎</span></li>
+      </ul>
+      <p style="font-size:14px;color:#A08D7C;margin:0">报名后我们会在招新群里安排一次简单的培训和排班，不用担心第一次。</p>
+    </div>
+    <div class="join-form">
+      <h3 class="display-font">志愿者报名</h3>
+      <div class="field">
+        <label>姓名</label>
+        <input type="text" id="jName" placeholder="怎么称呼你">
+      </div>
+      <div class="field">
+        <label>学号 / 学院</label>
+        <input type="text" id="jStu" placeholder="如 2026210000 / 计算机学院">
+      </div>
+      <div class="field">
+        <label>能参与的方式</label>
+        <select id="jWay">
+          <option>日常喂养与清洁</option>
+          <option>影像记录与档案建设</option>
+          <option>文案与设计宣传</option>
+          <option>活动组织与后勤</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="submitJoin()">提交报名</button>
+      <div class="form-msg" id="joinMsg"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 页脚 -->
+<footer>
+  <div class="container">
+    <div class="foot-top">
+      <div class="foot-cols">
+        <div class="foot-col">
+          <div class="foot-logo display-font">内大猫协 · 在线撸猫</div>
+          <div class="foot-social">
+            <a href="#join" title="微信群">💬</a>
+            <a href="#activities" title="活动动态">📅</a>
+            <a href="cats.html" title="猫咪图鉴">🐾</a>
+          </div>
+          <div class="foot-qr">扫码进群</div>
+        </div>
+        <div class="foot-col">
+          <h4>逛逛看</h4>
+          <a href="#top">首页</a>
+          <a href="cats.html">猫咪图鉴</a>
+          <a href="#activities">活动动态</a>
+          <a href="#about">关于我们</a>
+        </div>
+        <div class="foot-col">
+          <h4>一起来</h4>
+          <a href="#join">志愿者报名</a>
+          <a href="#join">领养咨询</a>
+          <a href="#about">联系我们</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">2026 内蒙古大学猫咪关爱协会 · 用爱守护校园里的每一只猫</div>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<!-- 照片放大预览 -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <img id="lbImg" src="" alt="">
+  <div class="lb-name" id="lbName"></div>
+</div>
+
+<script src="assets/cat-sound.js"></script>
+<script>
+  // ===== 动态小呆：姿态 + 动画 + 音效 =====
+  let affinity = 0;
+  const petFigure = document.getElementById('petFigure');
+  const petImg = document.getElementById('petImg');
+  const purrBubble = document.getElementById('purrBubble');
+  const affBar = document.getElementById('affBar');
+  const affNum = document.getElementById('affNum');
+  const affHint = document.getElementById('affHint');
+  const stage = document.getElementById('catStage');
+
+  // 三种姿态
+  const POSE = {
+    idle:   'assets/pet/pet_idle.png',
+    happy:  'assets/pet/pet_happy.png',
+    nuzzle: 'assets/pet/pet_nuzzle.png',
+  };
+  let currentPose = 'idle';
+
+  // 音效（Web Audio 实时合成，零素材）
+  const sound = new CatSound();
+  function toggleSound() {
+    const btn = document.getElementById('soundBtn');
+    const on = !sound.enabled;
+    sound.setEnabled(on);
+    btn.textContent = on ? '🔊 音效' : '🔇 静音';
+    btn.classList.toggle('off', !on);
+    if (on) { sound.ensure(); sound.purr(0.6); }
+  }
+
+  // 切换姿态（带淡入淡出）
+  function setPose(pose) {
+    if (!POSE[pose] || currentPose === pose) return;
+    currentPose = pose;
+    petImg.classList.add('fading');
+    setTimeout(() => {
+      petImg.src = POSE[pose];
+      petImg.classList.remove('fading');
+      if (typeof syncHotspots === 'function') syncHotspots(POSE[pose]);
+    }, 180);
+  }
+
+  // 播放一次性动画
+  function playAnim(cls) {
+    petFigure.classList.remove('anim-head','anim-back','anim-belly','anim-wave','anim-spin');
+    void petFigure.offsetWidth;      // 强制重排以重放动画
+    petFigure.classList.add(cls);
+    setTimeout(() => petFigure.classList.remove(cls), 1200);
+  }
+
+  // 显示呼噜气泡
+  let bubbleTimer = null;
+  function showBubble(text) {
+    purrBubble.textContent = text;
+    purrBubble.classList.add('show');
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(() => purrBubble.classList.remove('show'), 2200);
+  }
+
+  const actions = {
+    head: { reward: 10, msg: '好舒服～呼噜呼噜', anim: 'anim-head', pose: 'happy', sound: 'head' },
+    chin: { reward: 15, msg: '喵～再挠一点！', anim: 'anim-head', pose: 'nuzzle', sound: 'head' },
+    feed: { reward: 30, msg: '小鱼干！最爱！', anim: 'anim-spin', pose: 'happy', sound: 'feed' },
+  };
+
+  function petCat(type) {
+    let act;
+    if (type === 'random') {
+      const keys = ['head','chin','feed'];
+      act = actions[keys[Math.floor(Math.random()*keys.length)]];
+    } else {
+      act = actions[type];
+    }
+
+    playAnim(act.anim);
+    setPose(act.pose);
+    sound.play(act.sound);
+
+    // 更新好感度
+    affinity = Math.min(100, affinity + act.reward);
+    affBar.style.width = affinity + '%';
+    affNum.textContent = affinity;
+
+    // 满级惊喜
+    if (affinity >= 100) {
+      playAnim('anim-spin');
+      sound.play('max');
+      showBubble('好感度满格！翻肚皮啦！');
+      showToast('🎉 解锁隐藏状态：它完全信任你了！');
+      affHint.textContent = '小呆已经完全信任你啦！';
+    }
+
+    // 飘出气泡
+    showBubble(act.msg);
+    spawnHearts();
+  }
+
+  function spawnHearts() {
+    for (let i = 0; i < 4; i++) {
+      const h = document.createElement('div');
+      h.className = 'heart-particle';
+      h.textContent = ['❤️','💕','🐾','✨'][i];
+      h.style.left = (30 + Math.random() * 40) + '%';
+      h.style.top = (40 + Math.random() * 20) + '%';
+      h.style.animationDelay = (i * 0.08) + 's';
+      stage.appendChild(h);
+      setTimeout(() => h.remove(), 1400);
+    }
+  }
+
+  // ===== 手势撸猫：摄像头 / 鼠标 两种输入源，共用同一套热区判定 =====
+  const stage2 = document.getElementById('catStage');
+  const cursor = document.getElementById('handCursor');
+  const hsLabel = document.getElementById('hsLabel');
+  const gbDot = document.getElementById('gbDot');
+  const gbText = document.getElementById('gbText');
+  const petGame = document.getElementById('petGame');
+
+  // 热区配置：reward 是好感度增量，anim/pose/sound 决定动画表现
+  const HOTSPOTS = [
+    { id: 'hsHead',  name: '摸头', reward: 15, msg: '呼噜呼噜～最喜欢被摸头了', emoji: '😻',
+      anim: 'anim-head', pose: 'happy',  sound: 'head' },
+    { id: 'hsBack',  name: '撸背', reward: 10, msg: '舒服…再挠挠背',       emoji: '✨',
+      anim: 'anim-back', pose: 'idle',   sound: 'back' },
+    { id: 'hsBelly', name: '挠肚', reward: 12, msg: '唔…有点痒但是很受用',   emoji: '🐾',
+      anim: 'anim-belly', pose: 'happy', sound: 'belly' },
+  ];
+  const WAVE_ZONE = { id: null, name: '逗猫棒', reward: 8, msg: '欸嘿！在这儿！', emoji: '🎣',
+                      anim: 'anim-wave', pose: 'idle', sound: 'wave' };
+
+  let tracker = null;
+  let mouseMode = true;
+  let lastPetTime = 0;
+  const PET_COOLDOWN = 420;   // 毫秒，防止同一次抚摸反复加分
+
+  // 每张姿态图的热区坐标不同，切换图片时同步更新
+  // 坐标由 backend/calc_hotspots.py 辅助生成后目视校准
+  const HS_MAP = {
+    'pet_idle.png':   { hsHead: [ 8,38,30,22], hsBack: [38,25,34,27], hsBelly: [45,45,33,30] },
+    'pet_happy.png':  { hsHead: [32, 8,34,24], hsBack: [30,35,40,23], hsBelly: [35,55,33,33] },
+    'pet_nuzzle.png': { hsHead: [18,12,30,30], hsBack: [45,32,27,26], hsBelly: [50,50,30,32] },
+  };
+
+  function syncHotspots(imgSrc) {
+    const file = (imgSrc || '').split('/').pop();
+    const map = HS_MAP[file] || HS_MAP['pet_idle.png'];
+    Object.keys(map).forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const [x, y, w, h] = map[id];
+      el.style.left = x + '%';
+      el.style.top = y + '%';
+      el.style.width = w + '%';
+      el.style.height = h + '%';
+    });
+  }
+
+  // 判断某个点落在哪个热区里
+  function hitTest(nx, ny) {
+    const rect = stage2.getBoundingClientRect();
+    const px = nx * rect.width;
+    const py = ny * rect.height;
+    for (const hs of HOTSPOTS) {
+      const el = document.getElementById(hs.id);
+      if (!el) continue;
+      const r = el.getBoundingClientRect();
+      const sr = stage2.getBoundingClientRect();
+      const x0 = r.left - sr.left, y0 = r.top - sr.top;
+      if (px >= x0 && px <= x0 + r.width && py >= y0 && py <= y0 + r.height) {
+        return hs;
+      }
+    }
+    return null;
+  }
+
+  // 统一的「摸到了」处理
+  function onPetZone(hs, nx, ny) {
+    const now = Date.now();
+    if (now - lastPetTime < PET_COOLDOWN) return;
+    lastPetTime = now;
+
+    // 更新热区高亮
+    HOTSPOTS.forEach(h => {
+      const el = document.getElementById(h.id);
+      if (el) el.classList.toggle('hit', h.id === hs.id);
+    });
+    hsLabel.textContent = hs.name;
+    hsLabel.classList.add('show');
+    hsLabel.style.left = (nx * 100) + '%';
+    hsLabel.style.top = (ny * 100 - 8) + '%';
+
+    // 触发撸猫反应
+    applyPet(hs);
+  }
+
+  // 应用一次撸猫效果（动画 + 姿态 + 音效 + 好感度）
+  function applyPet(hs) {
+    affinity = Math.min(100, affinity + hs.reward);
+    affBar.style.width = affinity + '%';
+    affNum.textContent = affinity;
+
+    playAnim(hs.anim);
+    setPose(hs.pose);
+    sound.play(hs.sound);
+
+    showBubble(hs.msg);
+    spawnHearts();
+    spawnFx(hs.emoji);
+
+    if (affinity >= 100) {
+      playAnim('anim-spin');
+      sound.play('max');
+      showToast('🎉 它完全信任你了！');
+    }
+  }
+
+  // 屏幕特效字符
+  function spawnFx(emoji) {
+    const fx = document.createElement('div');
+    fx.className = 'react-fx';
+    fx.textContent = emoji;
+    fx.style.left = (25 + Math.random() * 50) + '%';
+    fx.style.top = (30 + Math.random() * 30) + '%';
+    stage2.appendChild(fx);
+    setTimeout(() => fx.remove(), 1200);
+  }
+
+  // ---- 鼠标模式（默认，无需摄像头）----
+  function toggleMouseMode() {
+    if (tracker) { tracker.stop(); tracker = null; }
+    mouseMode = true;
+    petGame.classList.remove('gesture-on');
+    document.getElementById('camPanel').classList.remove('show');
+    document.getElementById('camBtn').textContent = '开启摄像头';
+    gbDot.className = 'gb-dot';
+    gbText.textContent = '鼠标模式';
+    cursor.classList.remove('show', 'on-cat', 'pinch');
+    cursor.textContent = '✋';           // 复位光标图标
+    showToast('已切换到鼠标模式');
+  }
+
+  stage2.addEventListener('mousemove', function(e) {
+    if (!mouseMode) return;                 // 摄像头模式下鼠标不干扰
+    const rect = stage2.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width;
+    const ny = (e.clientY - rect.top) / rect.height;
+    if (nx < 0 || nx > 1 || ny < 0 || ny > 1) { cursor.classList.remove('show'); return; }
+    cursor.classList.add('show');
+    cursor.style.left = (nx * 100) + '%';
+    cursor.style.top = (ny * 100) + '%';
+
+      // 激光笔开启时，光标保持"握笔"样式，热区抚摸让位给追光
+      if (laserOn) {
+        cursor.classList.remove('on-cat');
+        cursor.textContent = '🔦';
+        updateLaser(nx, ny);
+        return;
+      }
+
+      const hs = hitTest(nx, ny);
+      cursor.classList.toggle('on-cat', !!hs);
+      if (hs) onPetZone(hs, nx, ny);
+    });
+  stage2.addEventListener('mouseleave', function() {
+    cursor.classList.remove('show');
+    if (laserOn) {
+      laserDot.classList.remove('show');
+      petFigure.classList.remove('track', 'attentive');
+    }
+  });
+
+  // ===== 激光笔：光点跟随 + 小猫追光 =====
+  // 设计：
+  //   1) 光点跟随鼠标（或手势），带拖尾粒子
+  //   2) 光点移动慢 → 猫抬头盯住，身体朝光点方向轻微倾斜
+  //   3) 光点快速划动 → 猫扑上去（扑击动画 + 音效 + 好感度）
+  //   4) 光点长时间不动 → 猫保持"注意"姿态，尾巴摇
+  const laserDot = document.getElementById('laserDot');
+  let laserOn = false;
+  let laserNX = 0.5, laserNY = 0.5;      // 光点归一化坐标
+  let laserPrevNX = 0.5, laserPrevNY = 0.5;
+  let laserPrevTime = 0;
+  let laserSpeed = 0;                    // 每秒移动的归一化距离
+  let lastPounceTime = 0;
+  let lastTrailTime = 0;
+  const POUNCE_COOLDOWN = 900;           // 扑击冷却，避免连续触发
+  const POUNCE_SPEED = 1.35;             // 判定为"快速划动"的速度阈值（归一化距离/秒）
+  const POUNCE_JUMP = 0.16;              // 单帧位移阈值：一次移动超过容器 16% 就算快速划动
+
+  function toggleLaser() {
+    laserOn = !laserOn;
+    const btn = document.getElementById('laserBtn');
+    btn.classList.toggle('on', laserOn);
+    btn.textContent = laserOn ? '🔦 激光笔（开）' : '🔦 激光笔';
+    if (laserOn) {
+      laserDot.classList.add('show');
+      petFigure.classList.add('attentive');
+      showToast('激光笔已开启 · 快速移动鼠标，小呆会扑上来');
+      affHint.textContent = '激光笔模式：慢慢移动它会盯着看，快速划动它会扑上来';
+      sound.play('laser');
+    } else {
+      laserDot.classList.remove('show', 'caught');
+      petFigure.classList.remove('attentive', 'track', 'anim-pounce');
+      petFigure.style.removeProperty('--track-x');
+      petFigure.style.removeProperty('--track-y');
+      petFigure.style.removeProperty('--track-r');
+      petFigure.style.removeProperty('--px');
+      petFigure.style.removeProperty('--py');
+      affHint.textContent = '提示：多摸摸它，好感度满了会有惊喜～';
+    }
+  }
+
+  // 拖尾粒子
+  function spawnTrail(nx, ny) {
+    const now = Date.now();
+    if (now - lastTrailTime < 45) return;      // 控制粒子密度
+    lastTrailTime = now;
+    const t = document.createElement('div');
+    t.className = 'laser-trail';
+    t.style.left = (nx * 100) + '%';
+    t.style.top = (ny * 100) + '%';
+    stage2.appendChild(t);
+    setTimeout(() => t.remove(), 520);
+  }
+
+  // 猫扑击：朝光点方向猛冲
+  let pounceCombo = 0;
+  let lastPounceAt = 0;
+
+  function catPounce(nx, ny) {
+    const now = Date.now();
+    if (now - lastPounceTime < POUNCE_COOLDOWN) return;
+    lastPounceTime = now;
+
+    // 连击计数：2 秒内连续扑中算连击
+    if (now - lastPounceAt < 2000) pounceCombo++;
+    else pounceCombo = 1;
+    lastPounceAt = now;
+    const comboBonus = Math.min(12, (pounceCombo - 1) * 3);
+    const reward = 6 + comboBonus;
+    const comboMsg = pounceCombo >= 3 ? '连击 x' + pounceCombo + '！' : '';
+
+    // 计算猫应该扑向的方向（相对猫当前中心）
+    const catRect = petFigure.getBoundingClientRect();
+    const stageRect = stage2.getBoundingClientRect();
+    const catCX = (catRect.left + catRect.width / 2 - stageRect.left) / stageRect.width;
+    const catCY = (catRect.top + catRect.height / 2 - stageRect.top) / stageRect.height;
+    const dx = (nx - catCX) * stageRect.width;
+    const dy = (ny - catCY) * stageRect.height;
+
+    // 限制扑击位移，避免飞出舞台
+    const maxD = 46;
+    const len = Math.hypot(dx, dy) || 1;
+    const px = (dx / len) * Math.min(len, maxD);
+    const py = (dy / len) * Math.min(len, maxD);
+
+    petFigure.style.setProperty('--px', px.toFixed(1) + 'px');
+    petFigure.style.setProperty('--py', py.toFixed(1) + 'px');
+    petFigure.classList.remove('anim-pounce');
+    void petFigure.offsetWidth;
+    petFigure.classList.add('anim-pounce');
+    setTimeout(() => petFigure.classList.remove('anim-pounce'), 700);
+
+    // 猫爪特效
+    const paw = document.createElement('div');
+    paw.className = 'laser-paw';
+    paw.textContent = '🐾';
+    paw.style.left = (nx * 100) + '%';
+    paw.style.top = (ny * 100) + '%';
+    stage2.appendChild(paw);
+    setTimeout(() => paw.remove(), 650);
+
+    // 光点被"抓住"的反馈
+    laserDot.classList.add('caught');
+    setTimeout(() => laserDot.classList.remove('caught'), 340);
+    laserDot.classList.add('show');
+
+    // 音效 + 好感度
+    sound.play('pounce');
+    if (pounceCombo >= 3) sound.play('laser');
+    affinity = Math.min(100, affinity + reward);
+    affBar.style.width = affinity + '%';
+    affNum.textContent = affinity;
+    showBubble(comboMsg ? comboMsg + ' 抓住了！' : '扑！抓住了！');
+    spawnHearts();
+    if (comboBonus > 0) {
+      showToast('🔥 连击 x' + pounceCombo + '  好感度 +' + reward);
+    }
+  }
+
+  // 更新光点位置并驱动猫的反应
+  function updateLaser(nx, ny) {
+    if (!laserOn) return;
+    if (nx < 0 || nx > 1 || ny < 0 || ny > 1) return;
+
+    const now = performance.now();
+    const dt = Math.max(16, now - laserPrevTime) / 1000;
+    const dist = Math.hypot(nx - laserPrevNX, ny - laserPrevNY);
+
+    // 判定"快速划动"用两个信号，取其一即可，避免单一指标失灵：
+    //   1) 瞬时速度（归一化距离/秒）
+    //   2) 单帧位移（归一化距离）—— 鼠标事件间隔不固定时更可靠
+    const instantSpeed = dist / dt;
+    laserSpeed = laserSpeed * 0.6 + instantSpeed * 0.4;
+
+    laserPrevNX = laserNX; laserPrevNY = laserNY;
+    laserNX = nx; laserNY = ny;
+    laserPrevTime = now;
+
+    laserDot.style.left = (nx * 100) + '%';
+    laserDot.style.top = (ny * 100) + '%';
+    laserDot.classList.add('show');
+    spawnTrail(nx, ny);
+
+    // 猫盯着光点：身体朝光点方向倾斜 + 轻微位移
+    const catRect = petFigure.getBoundingClientRect();
+    const stageRect = stage2.getBoundingClientRect();
+    const catCX = (catRect.left + catRect.width / 2 - stageRect.left) / stageRect.width;
+    const catCY = (catRect.top + catRect.height / 2 - stageRect.top) / stageRect.height;
+    const dx = nx - catCX;
+    const dy = ny - catCY;
+    const rot = Math.max(-11, Math.min(11, dx * 22));
+
+    petFigure.classList.add('track');
+    petFigure.style.setProperty('--track-x', (dx * 22).toFixed(1) + 'px');
+    petFigure.style.setProperty('--track-y', (dy * 10).toFixed(1) + 'px');
+    petFigure.style.setProperty('--track-r', rot.toFixed(1) + 'deg');
+
+    // 快速划动 → 扑击
+    // 判定用"速度 或 单帧位移"，任一超阈值即触发
+    if (laserSpeed > POUNCE_SPEED || dist > POUNCE_JUMP) catPounce(nx, ny);
+  }
+
+  // ---- 摄像头手势模式 ----
+  async function toggleCamera() {
+    const btn = document.getElementById('camBtn');
+    if (tracker) { toggleMouseMode(); return; }
+
+    btn.disabled = true;
+    btn.textContent = '加载中…';
+    document.getElementById('camPanel').classList.add('show');
+    document.getElementById('camLoading').style.display = 'flex';
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      gbDot.className = 'gb-dot err';
+      gbText.textContent = '浏览器不支持摄像头';
+      showToast('当前浏览器不支持摄像头，已保留鼠标模式');
+      document.getElementById('camLoading').style.display = 'none';
+      btn.disabled = false;
+      btn.textContent = '开启摄像头';
+      setTimeout(() => { document.getElementById('camPanel').classList.remove('show'); }, 1800);
+      return;
+    }
+
+    // 非安全上下文：浏览器会直接拒绝给权限，必须提前拦下并说明
+    if (!window.isSecureContext) {
+      gbDot.className = 'gb-dot err';
+      gbText.textContent = '需要 localhost 访问';
+      document.getElementById('camLoading').innerHTML =
+        '请用 <b>http://localhost:8765</b> 访问<br>（不能用 127.0.0.1 或局域网 IP）';
+      showToast('摄像头需要 localhost 或 HTTPS，已保留鼠标模式');
+      btn.disabled = false;
+      btn.textContent = '开启摄像头';
+      setTimeout(() => {
+        document.getElementById('camLoading').style.display = 'none';
+        document.getElementById('camPanel').classList.remove('show');
+      }, 3200);
+      return;
+    }
+
+    if (!window.GestureTracker) {
+      await new Promise((res, rej) => {
+        const s = document.createElement('script');
+        s.src = 'assets/gesture.js';
+        s.onload = res; s.onerror = rej;
+        document.head.appendChild(s);
+      });
+    }
+
+    tracker = new GestureTracker(document.getElementById('camVideo'));
+
+    tracker.on('ready', function() {
+      mouseMode = false;
+      petGame.classList.add('gesture-on');
+      gbDot.className = 'gb-dot live';
+      gbText.textContent = '手势识别中';
+      btn.textContent = '关闭摄像头';
+      btn.disabled = false;
+      document.getElementById('camLoading').style.display = 'none';
+      showToast('把手伸到摄像头前，开始撸猫吧！');
+    });
+
+    tracker.on('error', function(err) {
+      gbDot.className = 'gb-dot err';
+      const name = (err && err.name) || 'Error';
+      const msg = (err && err.message) || String(err);
+
+      // 按错误类型给出可执行的解法
+      let tip = '';
+      if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+        tip = '摄像头权限被拒绝。<br>点击地址栏左侧的摄像头图标 → 改为「允许」→ 刷新页面。';
+      } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+        tip = '没有找到摄像头设备。<br>检查设备连接，并确认 Windows 设置 → 隐私和安全性 → 摄像头 允许桌面应用访问。';
+      } else if (name === 'NotReadableError' || name === 'TrackStartError') {
+        tip = '摄像头被其他程序占用。<br>关闭微信 / 钉钉 / QQ / 视频会议后重试。';
+      } else if (name === 'SecurityError') {
+        tip = '安全策略拦截。<br>请用 http://localhost:8765 访问，不要用 127.0.0.1 或局域网 IP。';
+      } else if (msg.indexOf('超时') >= 0) {
+        tip = '模型加载超时。<br>确认 assets/mediapipe/ 下的 5 个文件完整（约 18MB）。';
+      } else {
+        tip = '打开 camera-test.html 可以逐项排查。';
+      }
+
+      gbText.textContent = name;
+      showToast('摄像头不可用：' + name + '，已切回鼠标模式');
+      const loading = document.getElementById('camLoading');
+      loading.style.display = 'flex';
+      loading.innerHTML = '<b style="color:#D85A30">' + name + '</b><br>' + tip +
+        '<br><a href="camera-test.html" style="color:#B0703E;text-decoration:underline">打开详细诊断 →</a>';
+      btn.disabled = false;
+      btn.textContent = '开启摄像头';
+      tracker = null;
+    });
+
+    // 手的位置 → 映射到猫身上的坐标（镜像，因为前置摄像头画面是左右反的）
+    tracker.on('hand', function(d) {
+      const nx = 1 - d.x;
+      const ny = d.y;
+      cursor.classList.add('show');
+      cursor.style.left = (nx * 100) + '%';
+      cursor.style.top = (ny * 100) + '%';
+      // 手势图标
+      cursor.textContent = laserOn ? '🔦'
+        : d.kind === 'fist' ? '✊' : d.kind === 'open' ? '🖐️' : d.kind === 'point' ? '☝️' : '✋';
+      cursor.classList.toggle('pinch', d.kind === 'fist' && !laserOn);
+
+      // 激光笔开启时，手就是激光笔：只追光，不做热区抚摸
+      if (laserOn) {
+        cursor.classList.remove('on-cat');
+        updateLaser(nx, ny);
+        return;
+      }
+
+      const hs = hitTest(nx, ny);
+      cursor.classList.toggle('on-cat', !!hs);
+      if (hs) onPetZone(hs, nx, ny);
+    });
+
+    // 快速挥手 = 逗猫棒
+    tracker.on('wave', function(d) {
+      const nx = 1 - d.x, ny = d.y;
+      applyPet(WAVE_ZONE);
+    });
+
+    tracker.on('leave', function() {
+      cursor.classList.remove('show', 'on-cat', 'pinch');
+      if (laserOn) {
+        laserDot.classList.remove('show');
+        petFigure.classList.remove('track');
+      }
+      HOTSPOTS.forEach(h => {
+        const el = document.getElementById(h.id);
+        if (el) el.classList.remove('hit');
+      });
+    });
+
+    const ok = await tracker.start();
+    if (!ok && !tracker.running) tracker = null;
+  }
+
+  // 摄像头画面上绘制手部关键点
+  (function drawLoop() {
+    const canvas = document.getElementById('camCanvas');
+    const ctx = canvas.getContext('2d');
+    function draw() {
+      if (tracker && tracker.running) {
+        const v = document.getElementById('camVideo');
+        if (v.videoWidth) {
+          canvas.width = v.videoWidth;
+          canvas.height = v.videoHeight;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          if (tracker.lastLandmarks) tracker.draw(ctx, canvas);
+        }
+        const fps = tracker.fps;
+        document.getElementById('camHint').textContent =
+          fps ? `手部关键点 · ${fps} FPS` : '手部关键点实时检测';
+      }
+      requestAnimationFrame(draw);
+    }
+    draw();
+  })();
+
+  // 页面离开时关闭摄像头，避免占用设备
+  window.addEventListener('beforeunload', function() {
+    if (tracker) tracker.stop();
+  });
+
+  // ===== AI 识别：优先调真实后端，失败则回退演示模式 =====
+  const API_URL = 'http://localhost:5000/predict';
+  let uploadedFile = null;
+  let apiAvailable = null;   // null=未检测 true=后端可用 false=演示模式
+
+  // 启动时探测后端是否在线
+  fetch('http://localhost:5000/health', { method: 'GET' })
+    .then(r => { if (r.ok) apiAvailable = true; })
+    .catch(() => { apiAvailable = false; });
+
+  function handleUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    uploadedFile = file;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      document.getElementById('previewImg').src = ev.target.result;
+      document.getElementById('previewImg').style.display = 'block';
+      document.getElementById('uploadPlaceholder').style.display = 'none';
+      document.getElementById('resultCard').classList.remove('show');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // ===== 渲染结果卡 =====
+  function showKnownCat(cat, confidence, profile) {
+    const card = document.getElementById('resultCard');
+    const pct = confidence != null ? (confidence * 100).toFixed(1) + '%' : '演示';
+    const spots = (profile && profile.spots && profile.spots.length)
+      ? profile.spots.join('、') : '校园各处';
+    const likes = (profile && profile.likes) ? profile.likes : '';
+    const intro = (profile && profile.intro) ? profile.intro : '';
+    const friendly = (profile && profile.friendly) ? profile.friendly : '';
+    card.className = 'result-card show';
+    card.innerHTML =
+      '<h4>🐱 识别结果：' + cat + '<span class="conf">置信度 ' + pct + '</span></h4>' +
+      '<p>亲人程度 ' + friendly + '</p>' +
+      '<p class="spots">常出没：' + spots + '</p>' +
+      (likes ? '<p>最爱：' + likes + '</p>' : '') +
+      (intro ? '<p class="hint-line">' + intro + '</p>' : '');
+  }
+
+  // 拒识结果展示
+  // reason: '其他猫' | '狗' | '风景照' | 'low_confidence'
+  // 模型 v2 把负样本当作独立类别训练，所以能明确说出「这是狗」「这是风景」，
+  // 而不是含糊地给一个高置信度的猫名（v1 的问题）。
+  function showUnknownCat(message, confidence, guess, reason, guessConf) {
+    const card = document.getElementById('resultCard');
+    const icons = { '其他猫': '🐈', '狗': '🐶', '风景照': '🏞️', 'low_confidence': '🐾' };
+    const titles = {
+      '其他猫': '不是名册里的猫',
+      '狗': '这不是猫哦',
+      '风景照': '没看到猫咪',
+      'low_confidence': '有点陌生呢'
+    };
+    const icon = icons[reason] || '🐾';
+    const title = titles[reason] || '有点陌生呢';
+    const pct = confidence != null ? (confidence * 100).toFixed(1) + '%' : '';
+
+    // 只有「低置信度」和「其他猫」才提示最像哪只猫
+    // 「狗」和「风景照」不该给猫名，否则会误导
+    const showGuess = guess && (reason === 'low_confidence' || reason === '其他猫');
+    let guessLine = '';
+    if (showGuess) {
+      const g = guessConf != null ? '（' + (guessConf * 100).toFixed(1) + '%）' : '';
+      guessLine = '<p class="hint-line">如果非要猜，最像「' + guess + '」' + g +
+                  '，但特征对不上，不是它</p>';
+    }
+
+    card.className = 'result-card show unknown';
+    card.innerHTML =
+      '<h4>' + icon + ' ' + title + (pct ? '<span class="conf">判定置信度 ' + pct + '</span>' : '') + '</h4>' +
+      '<p>' + (message || '这只猫不在我们的名册里，可能是新朋友，或者不是内大的猫咪哦') + '</p>' +
+      guessLine +
+      '<p class="hint-line">模型不会硬猜——认不出就直说，这比猜错更有用。</p>';
+  }
+
+  function showResult(cat, confidence, isDemo) {
+    const card = document.getElementById('resultCard');
+    if (isDemo) {
+      card.className = 'result-card show';
+      card.innerHTML =
+        '<h4>🐱 识别结果：' + cat + '<span class="conf">演示模式</span></h4>' +
+        '<p>亲人程度 ★★★★★</p>' +
+        '<p class="spots">常出没：校园各处</p>' +
+        '<p class="hint-line">后端服务未启动，当前显示演示结果。启动 backend/app.py 后即为真实识别。</p>';
+    }
+  }
+
+  async function runRecognition() {
+    if (!uploadedFile) { showToast('请先上传一张猫咪照片'); return; }
+    const loading = document.getElementById('loading');
+    const result = document.getElementById('resultCard');
+    result.classList.remove('show');
+    loading.textContent = '🔍 正在分析花纹特征...';
+    loading.classList.add('show');
+
+    // 若还没探测完，再试一次
+    if (apiAvailable === null) {
+      try {
+        const r = await fetch('http://localhost:5000/health', { method: 'GET' });
+        apiAvailable = r.ok;
+      } catch (e) { apiAvailable = false; }
+    }
+
+    if (apiAvailable) {
+      // 真实模型识别
+      const form = new FormData();
+      form.append('image', uploadedFile);
+      try {
+        const resp = await fetch(API_URL, { method: 'POST', body: form });
+        const data = await resp.json();
+        loading.classList.remove('show');
+        if (!data.ok) {
+          showToast('识别失败：' + (data.error || '未知错误'));
+        } else if (data.known === false) {
+          // 模型判定「不是我们的猫」：负样本类别（狗/风景/其他猫）或置信度不足
+          showUnknownCat(data.message, data.confidence, data.guess,
+                         data.reject_reason, data.guess_confidence);
+          const toastMap = {
+            '其他猫': '这只猫不在名册里',
+            '狗': '这不是猫哦',
+            '风景照': '没看到猫咪',
+            'low_confidence': '这只猫不在名册里'
+          };
+          showToast(toastMap[data.reject_reason] || '这只猫不在名册里');
+        } else {
+          showKnownCat(data.cat, data.confidence, data.profile);
+          showToast('识别完成：' + data.cat);
+        }
+      } catch (e) {
+        loading.classList.remove('show');
+        showToast('后端连接失败：' + e.message);
+      }
+    } else {
+      // 演示模式兜底
+      setTimeout(() => {
+        loading.classList.remove('show');
+        showResult('小呆', null, true);
+        showToast('演示识别完成（后端未启动）');
+      }, 1600);
+    }
+  }
+
+  // ===== 加载猫咪档案，动态渲染图鉴卡片 =====
+  let CAT_LIST = [];
+  function starScore(s) { return (s.match(/★/g) || []).length; }
+
+  function renderHomeCats() {
+    const grid = document.getElementById('catGrid');
+    const mode = document.getElementById('homeSort').value;
+    let list = [...CAT_LIST];
+    if (mode === 'friendly') list.sort((a,b)=>starScore(b.friendly)-starScore(a.friendly));
+    if (mode === 'name') list.sort((a,b)=>a.cat.localeCompare(b.cat,'zh'));
+
+    grid.innerHTML = list.map(c => {
+      const spots = (c.spots && c.spots.length) ? c.spots.join('、') : '校园各处';
+      const photo = c.hasPhoto
+        ? '<img src="' + c.photoUrl + '" alt="' + c.cat + '" loading="lazy" onclick="openLightbox(this.src,\'' + c.cat + '\')" onerror="this.parentElement.innerHTML=\'<span>照片加载失败</span>\'">' +
+          '<span class="photo-hint">点击放大</span>'
+        : '<span>暂无照片</span>';
+      return '<div class="cat-card">' +
+        '<div class="photo">' + photo + '</div>' +
+        '<div class="info"><h3 class="display-font">' + c.cat + '</h3>' +
+        '<p>亲人程度 ' + (c.friendly || '—') + '<br>' +
+        '常出没：' + spots + '<br>' +
+        (c.likes ? '最爱：' + c.likes : '') +
+        (c.intro ? '<br><span style="color:#B5A392">' + c.intro + '</span>' : '') +
+        '</p></div></div>';
+    }).join('');
+  }
+
+  async function loadCatProfiles() {
+    const grid = document.getElementById('catGrid');
+    try {
+      const resp = await fetch('http://localhost:5000/cats', { method: 'GET' });
+      const data = await resp.json();
+      if (!data.ok || !data.cats || !data.cats.length) throw new Error('空数据');
+      CAT_LIST = data.cats;
+      renderHomeCats();
+    } catch (e) {
+      grid.innerHTML = '<div class="cat-card"><div class="photo"><span>档案暂不可用</span></div>' +
+        '<div class="info"><h3 class="display-font">—</h3><p>后端服务未启动，启动 backend/app.py 后显示猫咪档案</p></div></div>';
+    }
+  }
+  loadCatProfiles();
+  document.getElementById('homeSort').addEventListener('change', renderHomeCats);
+
+  // ===== 照片放大预览 =====
+  function openLightbox(src, name) {
+    document.getElementById('lbImg').src = src;
+    document.getElementById('lbName').textContent = name;
+    document.getElementById('lightbox').classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('show');
+    document.body.style.overflow = '';
+  }
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeLightbox();
+  });
+
+  // ===== 加入我们：报名表单 =====
+  function submitJoin() {
+    const name = document.getElementById('jName').value.trim();
+    const stu = document.getElementById('jStu').value.trim();
+    const way = document.getElementById('jWay').value;
+    const msg = document.getElementById('joinMsg');
+    if (!name || !stu) {
+      msg.style.background = '#FBE9D7';
+      msg.style.color = '#B0703E';
+      msg.textContent = '请把姓名和学号填完整～';
+      msg.classList.add('show');
+      return;
+    }
+    msg.style.background = '#E1F5EE';
+    msg.style.color = '#3F6B55';
+    msg.textContent = '收到啦！招新群稍后会联系你，记得查收群邀请～';
+    msg.classList.add('show');
+    showToast('报名成功：' + name);
+    document.getElementById('jName').value = '';
+    document.getElementById('jStu').value = '';
+  }
+
+  // ===== 通用提示 =====
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  // ===== 导航高亮：滚动到哪个区块就高亮哪一项 =====
+  const navLinks = Array.from(document.querySelectorAll('.nav-links a'));
+  const sectionMap = navLinks
+    .map(a => ({ link: a, target: a.getAttribute('href') }))
+    .filter(x => x.target && x.target.startsWith('#') && x.target !== '#')
+    .map(x => ({ ...x, el: document.querySelector(x.target) }))
+    .filter(x => x.el);
+
+  function syncNavActive() {
+    const y = window.scrollY + 140;
+    let current = null;
+    sectionMap.forEach(s => {
+      if (s.el.offsetTop <= y) current = s;
+    });
+    navLinks.forEach(a => a.classList.remove('active'));
+    if (current) {
+      current.link.classList.add('active');
+    } else if (navLinks.length) {
+      navLinks[0].classList.add('active');
+    }
+  }
+  window.addEventListener('scroll', syncNavActive, { passive: true });
+  syncNavActive();
+</script>
+</body>
+</html>

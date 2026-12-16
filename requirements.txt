@@ -1,0 +1,12 @@
+# 猫咪个体识别作业依赖
+# 安装：pip install -r requirements.txt
+# 若报找不到 torch，改用官方源：
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+#   pip install flask flask-cors matplotlib numpy -i https://pypi.org/simple
+torch>=2.0
+torchvision>=0.15
+flask>=3.0
+flask-cors>=4.0
+Pillow>=10.0
+numpy>=1.24        # 交叉验证的混淆矩阵统计
+matplotlib>=3.7    # 画训练曲线

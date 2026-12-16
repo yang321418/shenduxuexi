@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>摄像头诊断 · 内大猫协</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:"Noto Sans SC","Microsoft YaHei",sans-serif; background:#FFF8EE; color:#5C4033; padding:40px 24px; line-height:1.7; }
+  .wrap { max-width:760px; margin:0 auto; }
+  h1 { font-size:28px; margin-bottom:8px; }
+  .lead { color:#8A7363; margin-bottom:28px; font-size:15px; }
+  .card { background:#fff; border-radius:20px; padding:22px 26px; margin-bottom:16px; box-shadow:0 6px 20px rgba(92,64,51,.07); }
+  .step { display:flex; align-items:flex-start; gap:14px; margin-bottom:18px; }
+  .step:last-child { margin-bottom:0; }
+  .badge { width:26px; height:26px; border-radius:50%; background:#F4A261; color:#fff; font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .badge.ok { background:#5DCAA5; }
+  .badge.err { background:#D85A30; }
+  .badge.wait { background:#D3D1C7; }
+  .step-body { flex:1; }
+  .step-title { font-weight:700; margin-bottom:4px; }
+  .step-detail { font-size:14px; color:#8A7363; }
+  .step-detail code { background:#FFF3E4; padding:2px 7px; border-radius:5px; font-size:13px; color:#B0703E; }
+  .btn { background:#F4A261; color:#fff; border:none; padding:11px 24px; border-radius:24px; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit; }
+  .btn:hover { background:#E8935A; }
+  .btn.ghost { background:#fff; color:#E8935A; border:1.5px solid #F4A261; }
+  video { width:100%; max-width:420px; border-radius:16px; background:#2C2119; display:none; margin-top:10px; }
+  video.show { display:block; }
+  .fix { margin-top:12px; padding:14px 18px; background:#FFF3E4; border-radius:12px; font-size:14px; color:#8A5A20; }
+  .fix b { color:#B0703E; }
+  .fix ol { margin:8px 0 0 18px; padding:0; }
+  .fix li { margin-bottom:4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🔍 摄像头诊断</h1>
+  <p class="lead">逐项检测，点「开始检测」按钮。每一步都会显示具体原因和解决办法。</p>
+
+  <div class="card">
+    <div class="step" id="s1">
+      <div class="badge wait">1</div>
+      <div class="step-body">
+        <div class="step-title">运行环境检查</div>
+        <div class="step-detail" id="d1">检测是否支持 getUserMedia、是否在安全上下文（localhost 或 HTTPS）…</div>
+      </div>
+    </div>
+
+    <div class="step" id="s2">
+      <div class="badge wait">2</div>
+      <div class="step-body">
+        <div class="step-title">摄像头设备枚举</div>
+        <div class="step-detail" id="d2">列出系统检测到的视频输入设备…</div>
+      </div>
+    </div>
+
+    <div class="step" id="s3">
+      <div class="badge wait">3</div>
+      <div class="step-body">
+        <div class="step-title">实际打开摄像头</div>
+        <div class="step-detail" id="d3">请求权限并尝试取流…</div>
+        <video id="preview" playsinline muted></video>
+      </div>
+    </div>
+
+    <div class="step" id="s4">
+      <div class="badge wait">4</div>
+      <div class="step-body">
+        <div class="step-title">手势模型加载</div>
+        <div class="step-detail" id="d4">加载本地 hand_landmarker 模型（7.8MB）…</div>
+      </div>
+    </div>
+
+    <div class="step" id="s5">
+      <div class="badge wait">5</div>
+      <div class="step-body">
+        <div class="step-title">手部关键点检测</div>
+        <div class="step-detail" id="d5">把一只手放到摄像头前，测试能否识别到手部关键点…</div>
+        <canvas id="cv" style="display:none;width:100%;max-width:420px;border-radius:16px;background:#2C2119;margin-top:10px"></canvas>
+      </div>
+    </div>
+
+    <div style="margin-top:22px;display:flex;gap:12px">
+      <button class="btn" id="runBtn" onclick="run()">开始检测</button>
+      <button class="btn ghost" onclick="location.href='index.html'">返回首页</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+function setStep(n, state, detail) {
+  const b = $('s'+n).querySelector('.badge');
+  b.className = 'badge' + (state ? ' ' + state : '');
+  b.textContent = state === 'ok' ? '✓' : state === 'err' ? '✕' : n;
+  $('d'+n).innerHTML = detail;
+}
+
+let stream = null, landmarker = null;
+
+async function run() {
+  $('runBtn').disabled = true;
+  $('runBtn').textContent = '检测中…';
+
+  // --- 步骤 1: 运行环境 ---
+  const hasAPI = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  const isSecure = window.isSecureContext;
+  if (!hasAPI) {
+    setStep(1, 'err', '浏览器不支持 <code>getUserMedia</code>。请换用 Chrome / Edge 最新版。');
+    $('runBtn').disabled = false; $('runBtn').textContent = '重新检测';
+    return;
+  }
+  if (!isSecure) {
+    setStep(1, 'err', '当前不是安全上下文（<code>window.isSecureContext === false</code>）。' +
+      '浏览器只在 <code>localhost</code> 或 <code>https://</code> 下开放摄像头权限。' +
+      '请确认地址是 <code>http://localhost:8765</code> 而不是 <code>http://127.0.0.1:8765</code> 或局域网 IP。');
+    $('runBtn').disabled = false; $('runBtn').textContent = '重新检测';
+    return;
+  }
+  setStep(1, 'ok', '✓ 浏览器支持摄像头 API，且当前是安全上下文。');
+
+  // --- 步骤 2: 枚举设备 ---
+  let devices = [];
+  try {
+    devices = await navigator.mediaDevices.enumerateDevices();
+  } catch (e) {
+    setStep(2, 'err', '枚举设备失败：' + e.message);
+  }
+  const cams = devices.filter(d => d.kind === 'videoinput');
+  if (cams.length) {
+    setStep(2, 'ok', `✓ 检测到 <strong>${cams.length}</strong> 个摄像头：<br>` +
+      cams.map((d,i) => `${i+1}. ${d.label || '未命名设备（未授权时标签为空）'}`).join('<br>'));
+  } else {
+    setStep(2, 'err', '⚠ 没有检测到任何摄像头设备。<br>' +
+      '<div class="fix">可能原因：<ol>' +
+      '<li>笔记本摄像头被物理遮挡或未启用（检查机身开关）</li>' +
+      '<li>被其他程序占用（微信/钉钉/QQ 视频会议）</li>' +
+      '<li>Windows 设置 → 隐私和安全性 → 摄像头 未授权桌面应用访问</li></ol></div>');
+  }
+
+  // --- 步骤 3: 实际打开 ---
+  // 注意：这里不 return。即使摄像头权限被拒，也要继续跑步骤 4/5，
+  // 因为「模型能否加载」和「摄像头能否打开」是两个独立的问题，
+  // 前者失败后者正常也很常见，混在一起排查很费劲。
+  let camOk = false;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { width:{ideal:640}, height:{ideal:480}, facingMode:'user' }, audio:false });
+    const v = $('preview');
+    v.srcObject = stream; v.classList.add('show');
+    await v.play();
+    const tr = stream.getVideoTracks()[0];
+    setStep(3, 'ok', `✓ 摄像头已开启：<br>分辨率 ${tr.getSettings().width}×${tr.getSettings().height}` +
+      (tr.label ? `<br>设备：${tr.label}` : ''));
+    camOk = true;
+  } catch (e) {
+    let fix = '';
+    const n = e.name;
+    if (n === 'NotAllowedError' || n === 'PermissionDeniedError') {
+      fix = '<div class="fix"><b>权限被拒绝。</b><ol>' +
+        '<li>点击地址栏左侧的「摄像头」图标（截图中地址栏左侧那个）</li>' +
+        '<li>把摄像头权限改为「允许」</li>' +
+        '<li>刷新页面重试</li></ol></div>';
+    } else if (n === 'NotFoundError' || n === 'DevicesNotFoundError') {
+      fix = '<div class="fix"><b>没有找到摄像头设备。</b>检查设备连接与系统隐私设置。</div>';
+    } else if (n === 'NotReadableError' || n === 'TrackStartError') {
+      fix = '<div class="fix"><b>摄像头被占用。</b>关闭微信/钉钉/QQ/视频会议等正在使用摄像头的程序后重试。</div>';
+    } else if (n === 'SecurityError') {
+      fix = '<div class="fix"><b>安全策略拦截。</b>请用 <code>http://localhost:8765</code> 访问，不要用局域网 IP。</div>';
+    }
+    setStep(3, 'err', '✕ 打开摄像头失败：<code>' + n + '</code> — ' + e.message + fix +
+      '<div class="fix">摄像头不可用不影响模型本身的检测，继续看第 4 步。</div>');
+  }
+
+  // --- 步骤 4: 加载手势模型 ---
+  try {
+    setStep(4, '', '正在加载本地模型…');
+    const t0 = performance.now();
+    // 动态 import 必须用绝对 URL：相对路径在内联 script 里无法解析成模块说明符
+    const bundleUrl = new URL('assets/mediapipe/vision_bundle.js', location.href).href;
+    const vision = await import(bundleUrl);
+    const { FilesetResolver, HandLandmarker } = vision;
+    const fileset = await FilesetResolver.forVisionTasks(
+      new URL('assets/mediapipe/', location.href).href);
+    const build = (delegate) => HandLandmarker.createFromOptions(fileset, {
+      baseOptions: { modelAssetPath: 'assets/mediapipe/hand_landmarker.task', delegate: delegate },
+      runningMode: 'VIDEO', numHands: 2,
+    });
+    let delegate = 'GPU';
+    try {
+      landmarker = await build('GPU');
+    } catch (gpuErr) {
+      // GPU 初始化失败（老显卡/驱动问题）时回退 CPU
+      delegate = 'CPU';
+      landmarker = await build('CPU');
+    }
+    setStep(4, 'ok', `✓ 模型加载成功（${((performance.now()-t0)/1000).toFixed(1)} 秒，${delegate} 推理），可识别 2 只手。`);
+  } catch (e) {
+    setStep(4, 'err', '✕ 模型加载失败：' + e.message +
+      '<div class="fix">若报错含 "extends past end of the module"，说明 wasm 文件下载不完整，' +
+      '请运行 <code>python backend/fetch_mediapipe.py</code> 重新下载（约 18MB，需几分钟）。<br>' +
+      '若报跨域错误，检查是否用 http.server 启动而非 file:// 打开。</div>');
+    $('runBtn').disabled = false; $('runBtn').textContent = '重新检测';
+    return;
+  }
+
+  // --- 步骤 5: 实测检测 ---
+  if (!camOk) {
+    setStep(5, 'err', '⊘ 已跳过：摄像头不可用，无法做关键点实测。' +
+      '<div class="fix">第 1~4 步的结论才是关键 —— 如果第 4 步显示"模型加载成功"，' +
+      '说明模型侧完全正常，剩下的只是浏览器摄像头权限问题。' +
+      '点上方「重新检测」前，先把地址栏左侧的摄像头图标改成「允许」。</div>');
+    $('runBtn').disabled = false; $('runBtn').textContent = '重新检测';
+    return;
+  }
+
+  setStep(5, '', '把手伸到摄像头前…');
+  const v = $('preview');
+  const cv = $('cv'); cv.style.display = 'block';
+  const ctx = cv.getContext('2d');
+  let found = false;
+  const t0 = performance.now();
+  const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],
+                 [9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+
+  function tick() {
+    if (performance.now() - t0 > 15000) {
+      setStep(5, 'err', '⚠ 15 秒内没有检测到手。<br>' +
+        '<div class="fix">摄像头和模型都正常，可能是手没进画面。请确认：<ol>' +
+        '<li>手在光线充足处，背景不要太杂乱</li><li>手离镜头 30-60cm，整只手都要在画面里</li>' +
+        '<li>如果是笔记本，确认用的是外置摄像头（可临时拔掉测试）</li></ol></div>');
+      $('runBtn').disabled = false; $('runBtn').textContent = '重新检测';
+      return;
+    }
+    if (landmarker && v.videoWidth) {
+      cv.width = v.videoWidth; cv.height = v.videoHeight;
+      const res = landmarker.detectForVideo(v, performance.now());
+      ctx.clearRect(0,0,cv.width,cv.height);
+      if (res.landmarks && res.landmarks.length) {
+        found = true;
+        setStep(5, 'ok', '✓ 成功检测到手部关键点！<br>' +
+          '现在可以回到首页使用「开启摄像头」了。');
+        $('runBtn').disabled = false; $('runBtn').textContent = '重新检测';
+      }
+      res.landmarks.forEach(hand => {
+        ctx.strokeStyle = '#F4A261'; ctx.lineWidth = 3;
+        BONES.forEach(([a,b]) => {
+          ctx.beginPath(); ctx.moveTo(hand[a].x*cv.width, hand[a].y*cv.height);
+          ctx.lineTo(hand[b].x*cv.width, hand[b].y*cv.height); ctx.stroke();
+        });
+        hand.forEach((p,i) => {
+          ctx.beginPath(); ctx.arc(p.x*cv.width, p.y*cv.height, i===0?8:5, 0, Math.PI*2);
+          ctx.fillStyle = i===0?'#E8935A':'#fff'; ctx.fill();
+        });
+      });
+    }
+    if (!found) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
