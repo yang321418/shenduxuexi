@@ -1697,6 +1697,26 @@
     }).join('');
   }
 
+  // 无 Python 后端时（如 GitHub Pages 静态托管），直接读取仓库内 cats.json + dataset 照片
+  async function loadStaticCatProfiles() {
+    const resp = await fetch('backend/cats.json');
+    if (!resp.ok) throw new Error('static bad');
+    const obj = await resp.json();
+    return Object.keys(obj).map(function (name) {
+      const c = obj[name] || {};
+      const photo = c.photo || '';
+      return {
+        cat: name,
+        friendly: c.friendly || '',
+        spots: c.spots || [],
+        likes: c.likes || '',
+        intro: c.intro || '',
+        hasPhoto: !!photo,
+        photoUrl: photo ? ('dataset/' + encodeURIComponent(name) + '/' + encodeURIComponent(photo)) : ''
+      };
+    });
+  }
+
   async function loadCatProfiles() {
     const grid = document.getElementById('catGrid');
     try {
@@ -1706,8 +1726,13 @@
       CAT_LIST = data.cats;
       renderHomeCats();
     } catch (e) {
-      grid.innerHTML = '<div class="cat-card"><div class="photo"><span>档案暂不可用</span></div>' +
-        '<div class="info"><h3 class="display-font">—</h3><p>后端服务未启动，启动 backend/app.py 后显示猫咪档案</p></div></div>';
+      try {
+        CAT_LIST = await loadStaticCatProfiles();
+        renderHomeCats();
+      } catch (e2) {
+        grid.innerHTML = '<div class="cat-card"><div class="photo"><span>档案暂不可用</span></div>' +
+          '<div class="info"><h3 class="display-font">—</h3><p>后端服务未启动，启动 backend/app.py 后显示猫咪档案</p></div></div>';
+      }
     }
   }
   loadCatProfiles();

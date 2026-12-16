@@ -234,6 +234,26 @@
   // 亲人程度转数字：★=1
   function starScore(s) { return (s.match(/★/g) || []).length; }
 
+  // 无 Python 后端时（如 GitHub Pages 静态托管），直接读取仓库内 cats.json + dataset 照片
+  async function loadStaticCats() {
+    const resp = await fetch('backend/cats.json');
+    if (!resp.ok) throw new Error('static bad');
+    const obj = await resp.json();
+    return Object.keys(obj).map(function (name) {
+      const c = obj[name] || {};
+      const photo = c.photo || '';
+      return {
+        cat: name,
+        friendly: c.friendly || '',
+        spots: c.spots || [],
+        likes: c.likes || '',
+        intro: c.intro || '',
+        hasPhoto: !!photo,
+        photoUrl: photo ? ('dataset/' + encodeURIComponent(name) + '/' + encodeURIComponent(photo)) : ''
+      };
+    });
+  }
+
   async function load() {
     try {
       const resp = await fetch(API);
@@ -243,8 +263,14 @@
       updateHeadStats();
       render();
     } catch (e) {
-      document.getElementById('catGrid').innerHTML =
-        '<div class="empty-tip"><div class="big">😿</div>档案暂不可用<br><br>请先启动后端服务：python backend/app.py</div>';
+      try {
+        ALL = await loadStaticCats();
+        updateHeadStats();
+        render();
+      } catch (e2) {
+        document.getElementById('catGrid').innerHTML =
+          '<div class="empty-tip"><div class="big">😿</div>档案暂不可用<br><br>请先启动后端服务：python backend/app.py</div>';
+      }
     }
   }
 
